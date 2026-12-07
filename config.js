@@ -12,8 +12,8 @@ window.WEDDING_CONFIG = {
   SUPABASE_URL: "",
   SUPABASE_ANON_KEY: "",
 
-  // Paystack Public Key (leave empty until merchant account is approved; runs safe Test Simulation otherwise)
-  PAYSTACK_PUBLIC_KEY: "",
+  // Paystack Public Key (Test Mode active; switch to pk_live_ and LIVE_PAYMENTS_ENABLED: true only after full testing)
+  PAYSTACK_PUBLIC_KEY: "pk_test_e7064479e25a365d14f27ab53ed70c1aa84f3cbd",
   LIVE_PAYMENTS_ENABLED: false,
 
   // Default Admin Passcode for Local Preview Mode (when Supabase Auth is enabled, Supabase handles login)
