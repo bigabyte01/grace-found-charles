@@ -23,8 +23,9 @@ window.WEDDING_CONFIG = {
   defaults: {
     siteTitle: "Grace Found Charles",
     coupleNames: "Charles Cudjoe Dapuliga & Grace Ewurama Woode",
-    weddingDateISO: "2026-12-26T12:30:00Z",
+    weddingDateISO: "2026-12-26T13:00:00Z",
     weddingDateDisplay: "Saturday, 26th December, 2026 • 12:30 PM",
+    programmeReleaseISO: "2026-12-26T12:00:00Z",
     venueName: "Haggai Methodist Chapel, Amasaman",
     venueAddress: "Haggai Methodist Chapel, Amasaman, Accra, Ghana",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Haggai+Methodist+Chapel+Amasaman+Ghana",
