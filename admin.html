@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Admin Dashboard — Grace Found Charles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: var(--navy-deep); color: var(--white); min-height: 100vh; }
+    .admin-wrap { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0 2rem; }
+    .stat-card { background: rgba(84, 38, 111, 0.45); border: 1px solid var(--gold); border-radius: 14px; padding: 1.2rem; text-align: center; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; color: var(--gold-light); font-weight: 700; line-height: 1; }
+    .stat-lbl { font-size: 0.78rem; color: var(--lilac); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.35rem; }
+    .mod-row { background: var(--ivory); color: var(--ink); border: 1px solid var(--gold); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 0.8rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-approved { background: #d4edda; color: #155724; }
+    .badge-hidden { background: #e2e3e5; color: #383d41; }
+    .badge-blocked { background: #f8d7da; color: #842029; }
+    table { width: 100%; border-collapse: collapse; background: var(--ivory); color: var(--ink); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 0.7rem 0.9rem; border-bottom: 1px solid rgba(84,38,111,0.14); text-align: left; font-size: 0.88rem; }
+    th { background: var(--purple); color: var(--white); }
+    @media (max-width: 760px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-bottom:1px solid rgba(198,160,74,0.4);padding-bottom:1rem;">
+      <div>
+        <span class="kicker" style="color:var(--gold-light);">Private Couple Control Panel</span>
+        <h1 class="serif" style="font-size:2.2rem;">Charles &amp; Grace — Admin Dashboard</h1>
+      </div>
+      <div style="display:flex;gap:0.75rem;">
+        <a href="index.html" class="btn btn-outline">← Back to Website</a>
+        <button id="logoutBtn" class="btn btn-purple" style="display:none;">Lock Dashboard</button>
+      </div>
+    </div>
+
+    <!-- LOGIN GATE -->
+    <div id="loginGate" class="card-dark" style="max-width:440px;margin:4rem auto;text-align:center;">
+      <span class="kicker">Protected Area</span>
+      <h2 class="serif" style="font-size:1.9rem;color:var(--gold-light);margin-bottom:0.5rem;">Sign In</h2>
+      <p style="font-size:0.88rem;color:var(--lilac);">Enter your private admin passcode to manage RSVPs, moderate guestbook &amp; photos, update the Zoom link, or export your Wedding Memory Capsule.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminPass">Admin Passcode</label>
+          <input id="adminPass" type="password" class="form-control" required placeholder="Enter passcode" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Unlock Dashboard</button>
+      </form>
+      <p style="font-size:0.76rem;color:var(--lilac);margin-top:0.9rem;">Preview default passcode: <code>GraceFoundCharles2026</code> (change before launch or enable Supabase Auth).</p>
+    </div>
+
+    <!-- DASHBOARD BODY -->
+    <div id="dashBody" style="display:none;">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="stRsvps">0</div><div class="stat-lbl">RSVPs Received</div></div>
+        <div class="stat-card"><div class="stat-num" id="stPending">0</div><div class="stat-lbl">Pending Moderation</div></div>
+        <div class="stat-card"><div class="stat-num" id="stPhotos">0</div><div class="stat-lbl">Guest Photos</div></div>
+        <div class="stat-card"><div class="stat-num" id="stGifts">0</div><div class="stat-lbl">Gift Records</div></div>
+      </div>
+
+      <!-- EXPORT / MEMORY CAPSULE BAR -->
+      <div class="card-dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:2rem;">
+        <div>
+          <strong style="color:var(--gold-light);">Wedding Memory Capsule &amp; Backups</strong>
+          <div style="font-size:0.84rem;color:var(--lilac);">Download your private RSVPs, moderated guestbook, letters, and full archive anytime.</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+          <button id="expRsvpCsv" class="btn btn-gold">Export RSVPs (CSV)</button>
+          <button id="expSigPng" class="btn btn-gold">Signature Wall (PNG)</button>
+          <button id="expCapsuleHtml" class="btn btn-purple">Download Memory Capsule</button>
+          <button id="expFullJson" class="btn btn-outline">Full Backup (JSON)</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS & ZOOM LINK MANAGER -->
+      <div class="card-dark" style="margin-bottom:2rem;">
+        <span class="kicker">Live Content &amp; Zoom Link Manager</span>
+        <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Update Zoom Link, Venue &amp; Couple Messages</h2>
+        <form id="settingsForm">
+          <div class="grid-2">
+            <div class="form-group"><label>Zoom Join URL (paste when ready)</label><input id="setZoomUrl" class="form-control" placeholder="https://us06web.zoom.us/j/..." /></div>
+            <div class="form-group"><label>Zoom Status Text</label><input id="setZoomStatus" class="form-control" /></div>
+            <div class="form-group"><label>Zoom Meeting ID</label><input id="setZoomId" class="form-control" /></div>
+            <div class="form-group"><label>Zoom Passcode</label><input id="setZoomPass" class="form-control" /></div>
+            <div class="form-group"><label>Google Maps Pin URL</label><input id="setMapsUrl" class="form-control" /></div>
+            <div class="form-group"><label>Max Guest Photos per Upload (10–15)</label><input id="setMaxPhotos" type="number" min="5" max="15" class="form-control" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Groom's Message</label><textarea id="setGroomMsg" rows="3" class="form-control"></textarea></div>
+            <div class="form-group"><label>Bride's Message</label><textarea id="setBrideMsg" rows="3" class="form-control"></textarea></div>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:0.6rem;margin-top:0.4rem;">
+            <input id="setShowProgramme" type="checkbox" style="width:18px;height:18px;accent-color:var(--gold);" />
+            <label for="setShowProgramme" style="margin:0;cursor:pointer;">Reveal Order of Service &amp; Hymns publicly (keep unchecked until Wedding Day)</label>
+          </div>
+          <button type="submit" class="btn btn-gold">Save Website Settings</button>
+        </form>
+      </div>
+
+      <!-- MODERATION: SIGNATURES -->
+      <div class="card-dark" style="margin-bottom:2rem;">
+        <span class="kicker">Moderation Queue</span>
+        <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Guestbook Signatures</h2>
+        <div id="modSigs"></div>
+      </div>
+
+      <!-- QUARANTINED / BLOCKED COMMENTS (PRIVATE AUDIT FOR CHARLES) -->
+      <div class="card-dark" style="margin-bottom:2rem;border-color:#d9534f;">
+        <span class="kicker" style="color:#ffb3b3;">Auto-Blocked · Hidden From Public</span>
+        <h2 class="serif" style="font-size:1.75rem;color:#ffd2d2;margin-bottom:0.4rem;">Quarantined / Blocked Comments</h2>
+        <p style="font-size:0.84rem;color:var(--lilac);margin:0 0 1rem;">Comments flagged by the hate/profanity filter are automatically blocked from the public wall and stored privately here so you can read them later.</p>
+        <div id="modBlocked"></div>
+      </div>
+
+      <!-- PRIVATE PRAYERS & LETTERS (NEVER PUBLIC) -->
+      <div class="card-dark" style="margin-bottom:2rem;">
+        <span class="kicker">Strictly Private · Never Shown Publicly</span>
+        <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Private Prayers &amp; Letters to Our Future</h2>
+        <div id="modLetters"></div>
+      </div>
+
+      <!-- MODERATION: GUEST PHOTOS -->
+      <div class="card-dark" style="margin-bottom:2rem;">
+        <span class="kicker">Moderation Queue</span>
+        <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Guest Photo Uploads</h2>
+        <div id="modPhotos"></div>
+      </div>
+
+      <!-- PRIVATE RSVPS -->
+      <div class="card-dark" style="margin-bottom:2rem;overflow-x:auto;">
+        <span class="kicker">Strictly Private</span>
+        <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">RSVP Responses</h2>
+        <div id="rsvpTableWrap"></div>
+      </div>
+
+      <!-- PRIVATE GIFT RECORDS -->
+      <div class="card-dark" style="overflow-x:auto;">
+        <span class="kicker">Strictly Private · Never Public</span>
+        <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Gift &amp; Contribution Records</h2>
+        <div id="giftTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script>
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3500); }
+
+    async function loadDashboard() {
+      const settings = await window.WeddingDB.getSettings();
+      const rsvps = await window.WeddingDB.getRsvps();
+      const sigs = await window.WeddingDB.getSignatures(false);
+      const letters = await window.WeddingDB.getLetters(false);
+      const photos = await window.WeddingDB.getGuestPhotos(false);
+      const gifts = await window.WeddingDB.getGifts();
+
+      document.getElementById("stRsvps").textContent = rsvps.length;
+      document.getElementById("stPending").textContent =
+        sigs.filter(x => x.status === "pending").length +
+        letters.filter(x => x.status === "pending").length +
+        photos.filter(x => x.status === "pending").length;
+      document.getElementById("stPhotos").textContent = photos.length;
+      document.getElementById("stGifts").textContent = gifts.length;
+
+      // Populate settings form
+      document.getElementById("setZoomUrl").value = settings.zoomUrl || "";
+      document.getElementById("setZoomStatus").value = settings.zoomStatus || "";
+      document.getElementById("setZoomId").value = settings.zoomMeetingId || "";
+      document.getElementById("setZoomPass").value = settings.zoomPasscode || "";
+      document.getElementById("setMapsUrl").value = settings.mapsUrl || "";
+      document.getElementById("setMaxPhotos").value = settings.maxGuestPhotos || 10;
+      document.getElementById("setGroomMsg").value = settings.groomMessage || "";
+      document.getElementById("setBrideMsg").value = settings.brideMessage || "";
+      document.getElementById("setShowProgramme").checked = Boolean(settings.showProgrammePublic);
+
+      // Render Normal Signatures (excluding auto-blocked)
+      const normalSigs = sigs.filter(s => s.status !== "blocked");
+      const blockedSigs = sigs.filter(s => s.status === "blocked");
+
+      document.getElementById("modSigs").innerHTML = normalSigs.length ? normalSigs.map(s => `
+        <div class="mod-row">
+          <div>
+            <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span>
+            <strong style="margin-left:0.5rem;">${esc(s.name)}</strong>
+            <div style="font-size:0.86rem;margin-top:0.25rem;">${esc(s.message || "(No message)")}</div>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-gold" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modSig('${s.id}','approved')">Approve</button>
+            <button class="btn btn-outline" style="padding:0.4rem 0.8rem;font-size:0.78rem;color:var(--navy);border-color:var(--navy);" onclick="editSig('${s.id}')">Edit</button>
+            <button class="btn btn-navy" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modSig('${s.id}','hidden')">Hide</button>
+            <button class="btn btn-purple" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modSig('${s.id}','deleted')">Delete</button>
+          </div>
+        </div>`).join("") : "<p style='color:var(--lilac);'>No signatures yet.</p>";
+
+      document.getElementById("modBlocked").innerHTML = blockedSigs.length ? blockedSigs.map(s => `
+        <div class="mod-row">
+          <div>
+            <span class="badge badge-blocked">Auto-Blocked</span>
+            <strong style="margin-left:0.5rem;">${esc(s.name)}</strong>
+            <div style="font-size:0.86rem;margin-top:0.25rem;">${esc(s.message || "(No message)")}</div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:0.2rem;">${new Date(s.created_at).toLocaleString()}</div>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn btn-outline" style="padding:0.4rem 0.8rem;font-size:0.78rem;color:var(--navy);border-color:var(--navy);" onclick="editSig('${s.id}')">Edit</button>
+            <button class="btn btn-gold" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modSig('${s.id}','approved')">Allow Anyway</button>
+            <button class="btn btn-purple" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modSig('${s.id}','deleted')">Delete</button>
+          </div>
+        </div>`).join("") : "<p style='color:var(--lilac);'>No blocked comments — everything is peaceful so far.</p>";
+
+      // Render Private Prayers & Letters (never public)
+      document.getElementById("modLetters").innerHTML = letters.length ? letters.map(l => `
+        <div class="mod-row">
+          <div style="max-width:740px;">
+            <span class="badge badge-hidden">Private</span>
+            <strong style="margin-left:0.5rem;">${esc(l.name)}</strong> <em>(${esc(l.category)})</em>
+            <div style="font-size:0.88rem;margin-top:0.3rem;">${esc(l.message)}</div>
+          </div>
+          <div style="display:flex;gap:0.45rem;">
+            <button class="btn btn-purple" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modLet('${l.id}','deleted')">Delete</button>
+          </div>
+        </div>`).join("") : "<p style='color:var(--lilac);'>No private prayers or letters yet.</p>";
+
+      // Render Photos
+      document.getElementById("modPhotos").innerHTML = photos.length ? photos.map(p => `
+        <div class="mod-row">
+          <div style="display:flex;align-items:center;gap:0.9rem;">
+            <img src="${p.dataUrl}" style="width:68px;height:68px;object-fit:cover;border-radius:8px;border:1px solid var(--gold);" />
+            <div>
+              <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span>
+              <strong style="margin-left:0.4rem;">${esc(p.guestName)}</strong>
+              <div style="font-size:0.84rem;">${esc(p.caption || p.fileName)}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.45rem;">
+            <button class="btn btn-gold" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','approved')">Approve</button>
+            <button class="btn btn-navy" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','hidden')">Hide</button>
+            <button class="btn btn-purple" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','deleted')">Delete</button>
+          </div>
+        </div>`).join("") : "<p style='color:var(--lilac);'>No guest photo uploads yet.</p>";
+
+      // Render RSVPs
+      document.getElementById("rsvpTableWrap").innerHTML = rsvps.length ? `
+        <table><thead><tr><th>Name</th><th>Contact</th><th>Attendance</th><th>Guests</th><th>Note</th><th>Date</th></tr></thead><tbody>
+        ${rsvps.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.attendance)}</td><td>${esc(r.guests)}</td><td>${esc(r.note)}</td><td>${new Date(r.created_at).toLocaleDateString()}</td></tr>`).join("")}
+        </tbody></table>` : "<p style='color:var(--lilac);'>No RSVP submissions yet.</p>";
+
+      // Render Gifts
+      document.getElementById("giftTableWrap").innerHTML = gifts.length ? `
+        <table><thead><tr><th>Reference</th><th>Guest</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
+        ${gifts.map(g => `<tr><td>${esc(g.reference)}</td><td>${esc(g.guestName)}</td><td>${esc(g.method)}</td><td>${esc(g.currency)} ${esc(g.amount)}</td><td>${esc(g.status)}</td><td>${new Date(g.created_at).toLocaleDateString()}</td></tr>`).join("")}
+        </tbody></table>` : "<p style='color:var(--lilac);'>No gift records yet.</p>";
+    }
+
+    window.modSig = async (id, st) => { await window.WeddingDB.setSignatureStatus(id, st); toast("Signature updated."); loadDashboard(); };
+    window.editSig = async (id) => {
+      const sigs = await window.WeddingDB.getSignatures(false);
+      const item = sigs.find(x => x.id === id);
+      if (!item) return;
+      const newName = prompt("Edit Guest Name:", item.name);
+      if (newName === null) return;
+      const newMsg = prompt("Edit Guest Message:", item.message || "");
+      if (newMsg === null) return;
+      await window.WeddingDB.updateSignature(id, newName.trim(), newMsg.trim());
+      toast("Signature edited and saved.");
+      loadDashboard();
+    };
+    window.modLet = async (id, st) => { await window.WeddingDB.setLetterStatus(id, st); toast("Letter updated."); loadDashboard(); };
+    window.modPho = async (id, st) => { await window.WeddingDB.setPhotoStatus(id, st); toast("Photo updated."); loadDashboard(); };
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("adminPass").value === window.WEDDING_CONFIG.LOCAL_ADMIN_PASSCODE) {
+        sessionStorage.setItem("gfc_admin_ok", "1");
+        document.getElementById("loginGate").style.display = "none";
+        document.getElementById("dashBody").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "inline-flex";
+        loadDashboard();
+      } else {
+        toast("Incorrect admin passcode.");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("gfc_admin_ok");
+      location.reload();
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await window.WeddingDB.saveSettings({
+        zoomUrl: document.getElementById("setZoomUrl").value.trim(),
+        zoomStatus: document.getElementById("setZoomStatus").value.trim(),
+        zoomMeetingId: document.getElementById("setZoomId").value.trim(),
+        zoomPasscode: document.getElementById("setZoomPass").value.trim(),
+        mapsUrl: document.getElementById("setMapsUrl").value.trim(),
+        maxGuestPhotos: Number(document.getElementById("setMaxPhotos").value || 10),
+        groomMessage: document.getElementById("setGroomMsg").value.trim(),
+        brideMessage: document.getElementById("setBrideMsg").value.trim(),
+        showProgrammePublic: document.getElementById("setShowProgramme").checked,
+      });
+      toast("Website settings saved!");
+    });
+
+    document.getElementById("expRsvpCsv").addEventListener("click", async () => {
+      const rsvps = await window.WeddingDB.getRsvps();
+      const rows = [["Name","Contact","Attendance","Guests","Note","Timestamp"], ...rsvps.map(r => [r.name, r.contact, r.attendance, r.guests, r.note, r.created_at])];
+      const csv = rows.map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "Charles_Grace_RSVPs.csv";
+      a.click();
+    });
+
+    document.getElementById("expFullJson").addEventListener("click", async () => {
+      const data = await window.WeddingDB.exportAll();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      a.download = "Grace_Found_Charles_Full_Backup.json";
+      a.click();
+    });
+
+    document.getElementById("expSigPng").addEventListener("click", async () => {
+      const sigs = await window.WeddingDB.getSignatures(true);
+      const canvas = document.createElement("canvas");
+      canvas.width = 1600;
+      canvas.height = 1100;
+      const ctx = canvas.getContext("2d");
+
+      // Rich Navy-to-Purple gradient background
+      const grad = ctx.createLinearGradient(0, 0, 1600, 1100);
+      grad.addColorStop(0, "#142747");
+      grad.addColorStop(0.55, "#54266F");
+      grad.addColorStop(1, "#142747");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1600, 1100);
+
+      // Gold double border
+      ctx.strokeStyle = "#C6A04A";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(36, 36, 1528, 1028);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(48, 48, 1504, 1004);
+
+      // Title
+      ctx.fillStyle = "#E4C982";
+      ctx.textAlign = "center";
+      ctx.font = "italic 64px Georgia, serif";
+      ctx.fillText("Grace Found Charles", 800, 128);
+      ctx.fillStyle = "#D8C4E6";
+      ctx.font = "600 20px 'Segoe UI', sans-serif";
+      ctx.fillText("WEDDING SIGNATURE MEMORY WALL  •  26 DECEMBER 2026", 800, 168);
+
+      // Arrange approved signatures cleanly across canvas
+      const cols = 3;
+      const startY = 250;
+      const rowH = 135;
+      sigs.slice(0, 18).forEach((s, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const cx = 300 + col * 500;
+        const cy = startY + row * rowH;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((((i % 5) - 2) * 2.5) * Math.PI / 180);
+        ctx.fillStyle = "#E4C982";
+        ctx.font = "italic 40px Georgia, serif";
+        ctx.fillText(s.name, 0, 0);
+        if (s.message) {
+          ctx.fillStyle = "#F6F0FB";
+          ctx.font = "16px 'Segoe UI', sans-serif";
+          ctx.fillText(s.message.slice(0, 52), 0, 28);
+        }
+        ctx.restore();
+      });
+
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "Charles_Grace_Signature_Wall_Keepsake.png";
+      a.click();
+      toast("Signature Wall keepsake PNG downloaded!");
+    });
+
+    document.getElementById("expCapsuleHtml").addEventListener("click", async () => {
+      const data = await window.WeddingDB.exportAll();
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Charles & Grace — Wedding Memory Capsule</title>
+        <style>body{font-family:Georgia,serif;background:#f5effa;color:#142747;padding:40px;max-width:800px;margin:auto;}h1,h2{color:#54266f;}.box{background:#fff;border:1px solid #c6a04a;padding:16px;border-radius:10px;margin:12px 0;}</style></head><body>
+        <h1>Grace Found Charles — Wedding Memory Capsule</h1><p>Exported: ${new Date().toLocaleString()}</p>
+        <h2>Guestbook Signatures (${data.signatures.length})</h2>
+        ${data.signatures.map(s => `<div class="box"><strong>${esc(s.name)}</strong><p>${esc(s.message)}</p></div>`).join("")}
+        <h2>Letters to Our Future (${data.letters.length})</h2>
+        ${data.letters.map(l => `<div class="box"><strong>${esc(l.name)} (${esc(l.category)})</strong><p>${esc(l.message)}</p></div>`).join("")}
+        </body></html>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      a.download = "Charles_Grace_Wedding_Memory_Capsule.html";
+      a.click();
+    });
+
+    if (sessionStorage.getItem("gfc_admin_ok") === "1") {
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("dashBody").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "inline-flex";
+      loadDashboard();
+    }
+  </script>
+</body>
+</html>
