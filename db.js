@@ -1,9 +1,12 @@
 /**
- * Dual-Mode Data Layer (Local Preview Mode + Live Supabase Cloud Mode)
- * Keeps RSVPs, payment records, and unapproved guest submissions strictly private.
+ * Dual-Mode Data Layer
+ *  - Local Preview Mode: data lives in this browser only (for testing).
+ *  - Cloud Mode (Supabase): shared database + private photo storage + admin login.
+ * RSVPs, prayers/letters, blocked comments and gift records are never readable publicly.
  */
 window.WeddingDB = (function () {
   const LS_KEY = "gfc_wedding_store_v1";
+  const BUCKET = "wedding-photos";
 
   const SEED = {
     settings: Object.assign({}, window.WEDDING_CONFIG.defaults),
@@ -13,15 +16,14 @@ window.WeddingDB = (function () {
       { id: "seed-2", name: "Ruby Excel", message: "So thrilled to stand beside you both on your big day!", status: "approved", created_at: "2026-12-02T14:30:00Z" },
       { id: "seed-3", name: "Amoah Denis Achanzaga", message: "Grace truly found Charles! Wishing you endless joy.", status: "approved", created_at: "2026-12-03T16:15:00Z" },
     ],
-    letters: [
-      { id: "let-1", name: "Family & Friends", category: "Prayer", message: "May your home be filled with laughter, peace, and the abiding presence of God through every season.", status: "approved", created_at: "2026-12-02T09:00:00Z" },
-    ],
+    letters: [],
     guestPhotos: [],
     gifts: [],
   };
 
   function isCloud() {
-    return Boolean(window.WEDDING_CONFIG.SUPABASE_URL && window.WEDDING_CONFIG.SUPABASE_ANON_KEY && window.supabase);
+    const c = window.WEDDING_CONFIG;
+    return Boolean(c.SUPABASE_URL && c.SUPABASE_ANON_KEY && window.supabase);
   }
 
   let sb = null;
@@ -41,36 +43,112 @@ window.WeddingDB = (function () {
       }
       const parsed = JSON.parse(raw);
       parsed.settings = Object.assign({}, window.WEDDING_CONFIG.defaults, parsed.settings || {});
+      ["rsvps", "signatures", "letters", "guestPhotos", "gifts"].forEach(k => { parsed[k] = parsed[k] || []; });
       return parsed;
     } catch {
       return JSON.parse(JSON.stringify(SEED));
     }
   }
+  function saveLocal(data) { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+  function uid(prefix) { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }
+  function nowIso() { return new Date().toISOString(); }
 
-  function saveLocal(data) {
-    localStorage.setItem(LS_KEY, JSON.stringify(data));
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
   }
 
-  function uid(prefix) {
-    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  // Row mappers (database uses snake_case)
+  function photoFromRow(r, url) {
+    return { id: r.id, guestName: r.guest_name, caption: r.caption, fileName: r.file_name, storagePath: r.storage_path, status: r.status, created_at: r.created_at, dataUrl: url || "" };
+  }
+  function giftFromRow(r) {
+    return { id: r.id, method: r.method, guestName: r.guest_name, contact: r.contact, amount: r.amount, currency: r.currency, reference: r.reference, status: r.status, sms_sent: r.sms_sent, created_at: r.created_at };
+  }
+
+  // Generic helpers
+  async function cloudList(table, approvedOnly) {
+    let q = getClient().from(table).select("*").order("created_at", { ascending: false });
+    if (approvedOnly) q = q.eq("status", "approved");
+    const { data, error } = await q;
+    if (error) throw error;
+    return data || [];
+  }
+  async function cloudSetStatus(table, id, status) {
+    const q = status === "deleted"
+      ? getClient().from(table).delete().eq("id", id)
+      : getClient().from(table).update({ status }).eq("id", id);
+    const { error } = await q;
+    if (error) throw error;
+  }
+  async function cloudInsert(table, row) {
+    const { error } = await getClient().from(table).insert(row);
+    if (error) throw error;
+  }
+  function localList(key, approvedOnly) {
+    const list = loadLocal()[key];
+    return approvedOnly ? list.filter(x => x.status === "approved") : list;
+  }
+  function localSetStatus(key, id, status) {
+    const db = loadLocal();
+    db[key] = status === "deleted"
+      ? db[key].filter(x => x.id !== id)
+      : db[key].map(x => (x.id === id ? Object.assign({}, x, { status }) : x));
+    saveLocal(db);
+  }
+  function localInsert(key, record) {
+    const db = loadLocal();
+    db[key].unshift(record);
+    saveLocal(db);
+  }
+
+  async function signPhotoRows(rows) {
+    const paths = rows.map(r => r.storage_path).filter(Boolean);
+    const urlMap = {};
+    if (paths.length) {
+      const { data } = await getClient().storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 6);
+      (data || []).forEach(d => { if (d && d.signedUrl) urlMap[d.path] = d.signedUrl; });
+    }
+    return rows.map(r => photoFromRow(r, urlMap[r.storage_path]));
   }
 
   return {
     isCloud,
 
+    // ---------- Admin authentication (Cloud Mode) ----------
+    async signIn(email, password) {
+      const { error } = await getClient().auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return this.isAdmin();
+    },
+    async signOut() {
+      if (isCloud()) await getClient().auth.signOut();
+    },
+    async isAdmin() {
+      if (!isCloud()) return false;
+      const { data: s } = await getClient().auth.getSession();
+      if (!s || !s.session) return false;
+      const { data, error } = await getClient().rpc("is_admin");
+      return !error && data === true;
+    },
+
+    // ---------- Site settings ----------
     async getSettings() {
       if (isCloud()) {
-        const { data } = await getClient().from("site_settings").select("value").eq("key", "main").single();
+        const { data } = await getClient().from("site_settings").select("value").eq("key", "main").maybeSingle();
         return Object.assign({}, window.WEDDING_CONFIG.defaults, (data && data.value) || {});
       }
       return loadLocal().settings;
     },
-
     async saveSettings(patch) {
       if (isCloud()) {
-        const current = await this.getSettings();
-        const merged = Object.assign({}, current, patch);
-        await getClient().from("site_settings").upsert({ key: "main", value: merged });
+        const merged = Object.assign({}, await this.getSettings(), patch);
+        const { error } = await getClient().from("site_settings").upsert({ key: "main", value: merged, updated_at: nowIso() });
+        if (error) throw error;
         return merged;
       }
       const db = loadLocal();
@@ -79,179 +157,124 @@ window.WeddingDB = (function () {
       return db.settings;
     },
 
-    // RSVPs (strictly private — never shown publicly)
+    // ---------- RSVPs (private) ----------
     async addRsvp(entry) {
-      const record = Object.assign({ id: uid("rsvp"), created_at: new Date().toISOString() }, entry);
-      if (isCloud()) {
-        const { error } = await getClient().from("rsvps").insert(record);
-        if (error) throw error;
-        return record;
-      }
-      const db = loadLocal();
-      db.rsvps.unshift(record);
-      saveLocal(db);
+      const record = {
+        id: uid("rsvp"),
+        name: entry.name,
+        contact: entry.contact,
+        attendance: entry.attendance,
+        guests: entry.guests || 1,
+        bringing_children: Boolean(entry.bringing_children),
+        children_count: Number(entry.children_count || 0),
+        note: entry.note || ""
+      };
+      if (isCloud()) await cloudInsert("rsvps", record);
+      else localInsert("rsvps", Object.assign({ created_at: nowIso() }, record));
       return record;
     },
-
     async getRsvps() {
-      if (isCloud()) {
-        const { data } = await getClient().from("rsvps").select("*").order("created_at", { ascending: false });
-        return data || [];
-      }
-      return loadLocal().rsvps;
+      return isCloud() ? cloudList("rsvps", false) : localList("rsvps", false);
     },
 
-    // Guestbook Signatures (moderated before public display)
+    // ---------- Signature Memory Wall (moderated; flagged = "blocked") ----------
     async addSignature(entry) {
-      const record = Object.assign({ id: uid("sig"), status: "pending", created_at: new Date().toISOString() }, entry);
-      if (isCloud()) {
-        const { error } = await getClient().from("signatures").insert(record);
-        if (error) throw error;
-        return record;
-      }
-      const db = loadLocal();
-      db.signatures.unshift(record);
-      saveLocal(db);
+      const status = entry.status === "blocked" ? "blocked" : "pending";
+      const record = { id: uid("sig"), name: entry.name, message: entry.message || "", status };
+      if (isCloud()) await cloudInsert("signatures", record);
+      else localInsert("signatures", Object.assign({ created_at: nowIso() }, record));
       return record;
     },
-
     async getSignatures(approvedOnly = true) {
-      if (isCloud()) {
-        let q = getClient().from("signatures").select("*").order("created_at", { ascending: false });
-        if (approvedOnly) q = q.eq("status", "approved");
-        const { data } = await q;
-        return data || [];
-      }
-      const list = loadLocal().signatures;
-      return approvedOnly ? list.filter(x => x.status === "approved") : list;
+      return isCloud() ? cloudList("signatures", approvedOnly) : localList("signatures", approvedOnly);
     },
-
     async setSignatureStatus(id, status) {
-      if (isCloud()) {
-        if (status === "deleted") await getClient().from("signatures").delete().eq("id", id);
-        else await getClient().from("signatures").update({ status }).eq("id", id);
-        return;
-      }
-      const db = loadLocal();
-      if (status === "deleted") db.signatures = db.signatures.filter(x => x.id !== id);
-      else db.signatures = db.signatures.map(x => x.id === id ? Object.assign({}, x, { status }) : x);
-      saveLocal(db);
+      return isCloud() ? cloudSetStatus("signatures", id, status) : localSetStatus("signatures", id, status);
     },
-
     async updateSignature(id, name, message) {
       if (isCloud()) {
-        await getClient().from("signatures").update({ name, message }).eq("id", id);
+        const { error } = await getClient().from("signatures").update({ name, message }).eq("id", id);
+        if (error) throw error;
         return;
       }
       const db = loadLocal();
-      db.signatures = db.signatures.map(x => x.id === id ? Object.assign({}, x, { name, message }) : x);
+      db.signatures = db.signatures.map(x => (x.id === id ? Object.assign({}, x, { name, message }) : x));
       saveLocal(db);
     },
 
-    // Letters to Our Future (private/moderated)
+    // ---------- Private prayers / letters / date ideas ----------
     async addLetter(entry) {
-      const record = Object.assign({ id: uid("let"), status: "pending", created_at: new Date().toISOString() }, entry);
-      if (isCloud()) {
-        const { error } = await getClient().from("letters").insert(record);
-        if (error) throw error;
-        return record;
-      }
-      const db = loadLocal();
-      db.letters.unshift(record);
-      saveLocal(db);
+      const record = { id: uid("let"), name: entry.name, category: entry.category, message: entry.message, status: "pending" };
+      if (isCloud()) await cloudInsert("letters", record);
+      else localInsert("letters", Object.assign({ created_at: nowIso() }, record));
       return record;
     },
-
     async getLetters(approvedOnly = true) {
-      if (isCloud()) {
-        let q = getClient().from("letters").select("*").order("created_at", { ascending: false });
-        if (approvedOnly) q = q.eq("status", "approved");
-        const { data } = await q;
-        return data || [];
-      }
-      const list = loadLocal().letters;
-      return approvedOnly ? list.filter(x => x.status === "approved") : list;
+      if (approvedOnly) return []; // Letters are always private
+      return isCloud() ? cloudList("letters", false) : localList("letters", false);
     },
-
     async setLetterStatus(id, status) {
-      if (isCloud()) {
-        if (status === "deleted") await getClient().from("letters").delete().eq("id", id);
-        else await getClient().from("letters").update({ status }).eq("id", id);
-        return;
-      }
-      const db = loadLocal();
-      if (status === "deleted") db.letters = db.letters.filter(x => x.id !== id);
-      else db.letters = db.letters.map(x => x.id === id ? Object.assign({}, x, { status }) : x);
-      saveLocal(db);
+      return isCloud() ? cloudSetStatus("letters", id, status) : localSetStatus("letters", id, status);
     },
 
-    // Guest Photo Uploads (moderated before public display)
-    async addGuestPhoto(entry) {
-      const record = Object.assign({ id: uid("pho"), status: "pending", created_at: new Date().toISOString() }, entry);
+    // ---------- Guest photos (moderated; private storage until approved) ----------
+    async addGuestPhoto(entry, file) {
+      const id = uid("pho");
       if (isCloud()) {
-        const { error } = await getClient().from("guest_photos").insert(record);
-        if (error) throw error;
-        return record;
+        const ext = ((file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")) || "jpg";
+        const path = `${id}.${ext}`;
+        const up = await getClient().storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+        if (up.error) throw up.error;
+        await cloudInsert("guest_photos", { id, guest_name: entry.guestName, caption: entry.caption || null, file_name: file.name, storage_path: path, status: "pending" });
+        return { id };
       }
-      const db = loadLocal();
-      db.guestPhotos.unshift(record);
-      saveLocal(db);
-      return record;
+      const dataUrl = await fileToDataUrl(file);
+      localInsert("guestPhotos", { id, status: "pending", created_at: nowIso(), guestName: entry.guestName, caption: entry.caption || "", fileName: file.name, dataUrl });
+      return { id };
     },
-
     async getGuestPhotos(approvedOnly = true) {
-      if (isCloud()) {
-        let q = getClient().from("guest_photos").select("*").order("created_at", { ascending: false });
-        if (approvedOnly) q = q.eq("status", "approved");
-        const { data } = await q;
-        return data || [];
-      }
-      const list = loadLocal().guestPhotos;
-      return approvedOnly ? list.filter(x => x.status === "approved") : list;
+      if (isCloud()) return signPhotoRows(await cloudList("guest_photos", approvedOnly));
+      return localList("guestPhotos", approvedOnly);
     },
-
     async setPhotoStatus(id, status) {
       if (isCloud()) {
-        if (status === "deleted") await getClient().from("guest_photos").delete().eq("id", id);
-        else await getClient().from("guest_photos").update({ status }).eq("id", id);
-        return;
+        if (status === "deleted") {
+          const { data } = await getClient().from("guest_photos").select("storage_path").eq("id", id).maybeSingle();
+          if (data && data.storage_path) await getClient().storage.from(BUCKET).remove([data.storage_path]);
+        }
+        return cloudSetStatus("guest_photos", id, status);
       }
-      const db = loadLocal();
-      if (status === "deleted") db.guestPhotos = db.guestPhotos.filter(x => x.id !== id);
-      else db.guestPhotos = db.guestPhotos.map(x => x.id === id ? Object.assign({}, x, { status }) : x);
-      saveLocal(db);
+      return localSetStatus("guestPhotos", id, status);
     },
 
-    // Gift Records (strictly private; never store card numbers or CVV)
+    // ---------- Gift records (private; never card numbers/CVV) ----------
     async addGiftRecord(entry) {
-      const record = Object.assign({ id: uid("gift"), created_at: new Date().toISOString() }, entry);
+      const record = { id: uid("gift"), method: entry.method, guestName: entry.guestName, contact: entry.phone || entry.email || "", amount: entry.amount, currency: entry.currency, reference: entry.reference, status: entry.status || "pending" };
       if (isCloud()) {
-        const { error } = await getClient().from("gifts").insert(record);
-        if (error) throw error;
+        // Logged as "pending"; the Paystack webhook marks it "verified" server-side.
+        try {
+          await cloudInsert("gifts", { id: record.id, method: record.method, guest_name: record.guestName, contact: record.contact, amount: record.amount, currency: record.currency, reference: record.reference, status: "pending" });
+        } catch (err) {
+          console.warn("Gift log skipped:", err);
+        }
         return record;
       }
-      const db = loadLocal();
-      db.gifts.unshift(record);
-      saveLocal(db);
+      localInsert("gifts", Object.assign({ created_at: nowIso() }, record));
       return record;
     },
-
     async getGifts() {
-      if (isCloud()) {
-        const { data } = await getClient().from("gifts").select("*").order("created_at", { ascending: false });
-        return data || [];
-      }
-      return loadLocal().gifts;
+      if (isCloud()) return (await cloudList("gifts", false)).map(giftFromRow);
+      return localList("gifts", false);
     },
 
     async exportAll() {
       return {
-        exported_at: new Date().toISOString(),
+        exported_at: nowIso(),
         settings: await this.getSettings(),
         rsvps: await this.getRsvps(),
         signatures: await this.getSignatures(false),
         letters: await this.getLetters(false),
-        guestPhotos: await this.getGuestPhotos(false),
+        guestPhotos: (await this.getGuestPhotos(false)).map(p => Object.assign({}, p, { dataUrl: p.dataUrl && p.dataUrl.startsWith("data:") ? "(embedded image omitted)" : p.dataUrl })),
         gifts: await this.getGifts(),
       };
     },
