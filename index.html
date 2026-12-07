@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grace Found Charles — 26 December 2026</title>
+  <meta name="description" content="The Solemnization of Holy Matrimony of Charles Cudjoe Dapuliga & Grace Ewurama Woode — Saturday, 26 December 2026 at Haggai Methodist Chapel, Amasaman." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand">C &amp; G <span>· Grace Found Charles</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#story">Our Story</a></li>
+        <li><a href="#details">Details</a></li>
+        <li><a href="#watch-online">Watch Live</a></li>
+        <li><a href="#programme">Programme</a></li>
+        <li><a href="#guestbook">Guestbook</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#couples-corner">Couple's Corner</a></li>
+        <li><a href="#gifts">Gifts</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#rsvp" class="nav-cta">RSVP</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 1. HERO / WELCOME -->
+  <header id="home" class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">The Solemnization of Holy Matrimony</div>
+      <div class="hero-photo-frame">
+        <img src="assets/images/hero.jpg?v=2" alt="Charles and Grace" />
+      </div>
+      <div class="hero-script script">Grace Found Charles</div>
+      <h1 class="hero-names serif">Charles Cudjoe Dapuliga<br />&amp; Grace Ewurama Woode</h1>
+      <p class="hero-meta" id="heroMeta">Saturday, 26th December, 2026 &nbsp;•&nbsp; 12:30 PM &nbsp;•&nbsp; Haggai Methodist Chapel, Amasaman</p>
+
+      <div class="countdown" id="countdown">
+        <div class="cd-box"><div class="cd-num" id="cdDays">--</div><div class="cd-lbl">Days</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdHours">--</div><div class="cd-lbl">Hours</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdMins">--</div><div class="cd-lbl">Minutes</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdSecs">--</div><div class="cd-lbl">Seconds</div></div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#rsvp" class="btn btn-gold">RSVP Now</a>
+        <a href="#watch-online" class="btn btn-purple">Watch Online (Zoom)</a>
+        <a href="#programme" class="btn btn-outline">Order of Service</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. OUR LOVE STORY (Spoiler-Free Summary) -->
+  <section id="story" class="sec-lilac">
+    <div class="container">
+      <div class="section-header">
+        <span class="kicker">Grace Found Charles</span>
+        <h2>Our Story</h2>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="card" style="max-width:900px;margin:0 auto 2rem;display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:1.8rem;align-items:center;">
+        <img src="assets/images/gallery-6.jpg" alt="Charles and Grace" style="border-radius:14px;border:2px solid var(--gold);width:100%;height:320px;object-fit:cover;object-position:center 20%;" />
+        <div>
+          <span class="kicker">How It All Began</span>
+          <h3 class="serif" style="font-size:1.95rem;color:var(--purple);margin:0.25rem 0 0.75rem;">Two Paths, One Beautiful Purpose</h3>
+          <p style="font-size:1rem;color:var(--ink);margin:0;">
+            What began as an ordinary, unexpected encounter quietly blossomed into a deep friendship, countless shared smiles, and a love anchored in faith. Through every season of laughter, growth, and the blessing of both families, God faithfully wrote our story step by step — leading us joyfully to <strong>26 December 2026</strong>, where we begin forever as husband and wife.
+          </p>
+        </div>
+      </div>
+
+      <!-- Messages from Groom & Bride -->
+      <div class="grid-2">
+        <div class="card">
+          <span class="kicker">A Word From The Groom</span>
+          <h3 class="serif" style="font-size:1.7rem;color:var(--purple);margin-bottom:0.5rem;">Charles Cudjoe Dapuliga</h3>
+          <p id="groomMsgDisplay" style="margin:0;"></p>
+        </div>
+        <div class="card">
+          <span class="kicker">A Word From The Bride</span>
+          <h3 class="serif" style="font-size:1.7rem;color:var(--purple);margin-bottom:0.5rem;">Grace Ewurama Woode</h3>
+          <p id="brideMsgDisplay" style="margin:0;"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. WEDDING DETAILS & OFFICIAL INVITATION -->
+  <section id="details" class="sec-navy">
+    <div class="container">
+      <div class="section-header">
+        <span class="kicker">Join Our Celebration</span>
+        <h2>Wedding Details &amp; Venue</h2>
+        <p>Everything you need to celebrate with us in person at Haggai Methodist Chapel, Amasaman.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="grid-2" style="align-items:center;">
+        <div class="card-dark">
+          <div style="display:grid;gap:1.1rem;">
+            <div>
+              <span class="kicker">Date &amp; Time</span>
+              <h3 class="serif" style="font-size:1.55rem;color:var(--gold-light);" id="detailDate">Saturday, 26th December, 2026 — 12:30 PM</h3>
+            </div>
+            <div>
+              <span class="kicker">Ceremony Venue</span>
+              <h3 class="serif" style="font-size:1.55rem;" id="detailVenue">Haggai Methodist Chapel, Amasaman</h3>
+              <p style="margin:0.25rem 0 0;color:var(--lilac);" id="detailAddress">Haggai Methodist Chapel, Amasaman, Accra, Ghana</p>
+            </div>
+            <div>
+              <span class="kicker">Dress Code</span>
+              <p style="margin:0;font-size:1.05rem;"><strong style="color:var(--gold-light);" id="detailDress">Pastel Colours</strong> &nbsp;·&nbsp; Official Hashtag: <strong id="detailHashtag">#GracefoundCharles</strong></p>
+            </div>
+            <div>
+              <span class="kicker">RSVP &amp; Guest Contacts</span>
+              <p style="margin:0;color:var(--lilac-soft);">Albert: <strong>0540731744</strong> &nbsp;|&nbsp; Margaret: <strong>0543791156</strong> &nbsp;|&nbsp; Comfort: <strong>0249187826</strong></p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.5rem;">
+              <a id="mapsBtn" href="https://www.google.com/maps/search/?api=1&query=Haggai+Methodist+Chapel+Amasaman+Ghana" target="_blank" rel="noopener" class="btn btn-gold">Open Google Maps Directions</a>
+              <button id="addCalBtn" class="btn btn-outline">Add to Calendar (.ics)</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <img src="assets/images/invitation.jpg" alt="Official Wedding Invitation — Charles & Grace" style="border-radius:16px;border:2px solid var(--gold);box-shadow:var(--shadow-lg);max-height:520px;margin:0 auto;cursor:pointer;" onclick="openLightbox('assets/images/invitation.jpg', 'Official Wedding Invitation — Scan QR for Directions')" />
+          <p style="color:var(--lilac);font-size:0.84rem;margin-top:0.65rem;">Tap invitation to enlarge &amp; scan the venue QR code</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WATCH ONLINE (ZOOM LIVESTREAM LOUNGE) -->
+  <section id="watch-online" class="sec-purple">
+    <div class="container">
+      <div class="zoom-panel">
+        <div class="live-pill"><span class="live-dot"></span> Virtual Wedding Sanctuary</div>
+        <h2 class="serif" style="font-size:clamp(2rem,4vw,2.9rem);margin-bottom:0.5rem;">Watch the Ceremony Online</h2>
+        <p style="color:var(--lilac-soft);max-width:640px;margin:0 auto 1.4rem;">
+          Unable to join us physically in Amasaman? Celebrate with Charles &amp; Grace live from anywhere in the world via Zoom on <strong>Saturday, 26th December, 2026 at 12:30 PM (GMT)</strong>.
+        </p>
+
+        <div class="card-dark" style="max-width:560px;margin:0 auto 1.5rem;text-align:left;">
+          <div style="display:grid;gap:0.55rem;font-size:0.95rem;">
+            <div><strong style="color:var(--gold-light);">Status:</strong> <span id="zoomStatusText">Link will be activated closer to 26 December 2026</span></div>
+            <div><strong style="color:var(--gold-light);">Zoom Meeting ID:</strong> <span id="zoomIdText">To be announced</span></div>
+            <div><strong style="color:var(--gold-light);">Passcode:</strong> <span id="zoomPassText">To be announced</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.85rem;">
+          <a id="zoomJoinBtn" href="#watch-online" class="btn btn-gold">Join Zoom Ceremony (Coming Soon)</a>
+          <a href="#programme" class="btn btn-outline">Follow Along With Order of Service</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ORDER OF SERVICE & HYMNS (DIGITAL PROGRAMME) -->
+  <section id="programme" class="sec-lilac">
+    <div class="container">
+      <div class="section-header">
+        <span class="kicker">Digital Ceremony Programme</span>
+        <h2>Order of Service &amp; Hymns</h2>
+        <p>Follow the complete ceremony and sing along from your phone — including all five Methodist hymns.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div id="programmeLocked" class="card" style="text-align:center;max-width:680px;margin:0 auto;display:none;">
+        <span class="kicker">Unlocking on Wedding Day</span>
+        <h3 class="serif" style="font-size:1.85rem;color:var(--purple);margin:0.35rem 0 0.6rem;">Available on Saturday, 26 December 2026</h3>
+        <p style="margin:0;color:var(--muted);">Our complete Order of Service, all five hymns, and ceremony details will be revealed here on our wedding morning so guests in person and online can follow along seamlessly.</p>
+      </div>
+
+      <div id="programmeUnlocked">
+      <div class="tabs" id="progTabs">
+        <button class="tab-btn active" data-tab="tab-order">Order of Service</button>
+        <button class="tab-btn" data-tab="tab-hymns">All 5 Hymns</button>
+        <button class="tab-btn" data-tab="tab-ministers">Ministers &amp; Wedding Party</button>
+        <button class="tab-btn" data-tab="tab-photos-order">Order of Photographs</button>
+      </div>
+
+      <div id="tab-order" class="tab-panel active card">
+        <ul class="service-list">
+          <li><strong>Procession</strong></li>
+          <li><strong>Introit</strong></li>
+          <li><strong>Opening Hymn:</strong> <span class="hymn-ref">MHB 775</span></li>
+          <li><strong>Prayer</strong></li>
+          <li><strong>Declaration of Purpose</strong></li>
+          <li><strong>Legal Declaration</strong></li>
+          <li><strong>The Vows</strong></li>
+          <li><strong>The Giving of Rings</strong></li>
+          <li><strong>Prayer</strong></li>
+          <li><strong>Pronouncement of Marriage</strong></li>
+          <li><strong>Blessing of the Couple</strong> <em>(the couple kneels)</em></li>
+          <li><strong>Hymn:</strong> <span class="hymn-ref">MHB 774</span></li>
+          <li><strong>The Ministry of the Word</strong><br />
+            <em>1st Reading by Nanayaa Ofori-Twum:</em> Genesis 2:18–25<br />
+            <em>2nd Reading by Emmanuella Dapuliga:</em> Ephesians 5:21–33</li>
+          <li><strong>Hymn:</strong> <span class="hymn-ref">MHB 431</span></li>
+          <li><strong>Song Ministration:</strong> Sis. Gifty Tanoe</li>
+          <li><strong>Homily</strong></li>
+          <li><strong>The Lord’s Supper</strong></li>
+          <li><strong>Offering:</strong> Bethel Praise Team</li>
+          <li><strong>Signing of the Marriage Certificate</strong></li>
+          <li><strong>Announcement:</strong> Steward</li>
+          <li><strong>Closing Hymn:</strong> <span class="hymn-ref">MHB 313</span></li>
+          <li><strong>Benediction</strong></li>
+          <li><strong>Recession.</strong></li>
+        </ul>
+      </div>
+
+      <div id="tab-hymns" class="tab-panel">
+        <div class="grid-2" id="hymnsContainer"></div>
+      </div>
+
+      <div id="tab-ministers" class="tab-panel">
+        <div class="grid-3">
+          <div class="card">
+            <span class="kicker">Officiating Ministers</span>
+            <p><strong>Very Rev. Enoch Antwi - Boasiako</strong><br /><em>Superintendent Minister, Amasaman</em></p>
+            <p><strong>Rev. Alfred Amartey Quaye</strong><br /><em>Minister in Charge, Bethel Methodist Society, Kpobiman.</em></p>
+            <p style="margin-bottom:0;"><strong>Rev. Augustina Quansah</strong><br /><em>Minister in Charge, Good Shepherd Methodist Society, 3 Junction.</em></p>
+          </div>
+          <div class="card">
+            <span class="kicker">Wedding Party &amp; Parents</span>
+            <p><strong>Maid of Honour:</strong> Ruby Excel<br />
+            <strong>Best Man:</strong> Amoah Denis Achanzaga<br />
+            <strong>Bridesmaid:</strong> Gifty Tanoe<br />
+            <strong>Groomsman:</strong> Frederick Kissieh Antonio</p>
+            <hr style="border:none;border-top:1px solid rgba(198,160,74,0.4);" />
+            <p><strong>Parents of the Bride:</strong><br />Mr. Ishmael Kofi Woode &amp; Madam Charlotte Quaye</p>
+            <p style="margin-bottom:0;"><strong>Parents of Groom:</strong><br />Mr. Thomas Cudjoe Dapuliga &amp; Mrs. Janet Cudjoe Dapuliga</p>
+          </div>
+          <div class="card">
+            <span class="kicker">Wedding Vendors</span>
+            <p><strong>Event Coordinator:</strong> Atinkapa Events (0247793500)</p>
+            <p><strong>Bride’s Closet:</strong> Adorned by Grace Bridal (0547597501)</p>
+            <p><strong>Groom’s Closet:</strong> Sniika clothing (0559650503)</p>
+            <p><strong>Make-up Artist:</strong> Laid&amp;Glam’dbyJackline (0243903168)</p>
+            <p><strong>Media:</strong> Momento Weddings (0207143580)</p>
+            <p style="margin-bottom:0;"><strong>Food:</strong> Gifted Hands Confectionery (0553597812)</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-photos-order" class="tab-panel card">
+        <ol id="photoOrderList" style="columns:2;column-gap:2rem;margin:0;padding-left:1.25rem;line-height:1.9;"></ol>
+      </div>
+      </div><!-- /programmeUnlocked -->
+    </div>
+  </section>
+
+  <!-- 6. DIGITAL RSVP (PRIVATE) -->
+  <section id="rsvp" class="sec-navy">
+    <div class="container" style="max-width:700px;">
+      <div class="section-header">
+        <span class="kicker">Kindly Respond</span>
+        <h2>Digital RSVP</h2>
+        <p>Let us know if you will be celebrating with us in person or joining online. Your details are kept strictly private and are never published publicly.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <form id="rsvpForm" class="card-dark">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="rsvpName">Full Name *</label>
+            <input id="rsvpName" class="form-control" required placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="rsvpContact">Phone or Email *</label>
+            <input id="rsvpContact" class="form-control" required placeholder="e.g. 024 XXX XXXX or email" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="rsvpAttendance">Will you attend? *</label>
+            <select id="rsvpAttendance" class="form-control" required>
+              <option value="Attending in Person">Joyfully Attending in Person</option>
+              <option value="Attending Online (Zoom)">Joining Online via Zoom</option>
+              <option value="Unable to Attend">Regretfully Unable to Attend</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rsvpGuests">Number Attending</label>
+            <select id="rsvpGuests" class="form-control">
+              <option value="1">1 Guest</option>
+              <option value="2">2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rsvpNote">Optional Note for Charles &amp; Grace</label>
+          <textarea id="rsvpNote" rows="3" class="form-control" placeholder="Any note or warm wish..."></textarea>
+        </div>
+        <p style="font-size:0.78rem;color:var(--lilac);margin:0 0 1rem;">Privacy notice: We collect only what is needed to plan seating and welcome you. Guest details are private to Charles &amp; Grace.</p>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Confirm RSVP</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 7. GUESTBOOK / SIGNATURE MEMORY WALL + LETTERS TO OUR FUTURE -->
+  <section id="guestbook" class="sec-lavender">
+    <div class="container">
+      <div class="section-header">
+        <span class="kicker">Leave Your Mark</span>
+        <h2>Signature Memory Wall &amp; Letters</h2>
+        <p>Sign our wedding keepsake canvas or write a prayer, blessing, or piece of advice for our future. Submissions are moderated before appearing publicly.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <!-- Signature Collage -->
+      <div class="signature-canvas" id="signatureCanvas"></div>
+
+      <div class="grid-2">
+        <!-- Sign the Wall -->
+        <form id="sigForm" class="card">
+          <span class="kicker">Signature Memory Wall</span>
+          <h3 class="serif" style="font-size:1.65rem;color:var(--purple);margin-bottom:0.8rem;">Add Your Signature</h3>
+          <div class="form-group">
+            <label for="sigName">Your Name *</label>
+            <input id="sigName" class="form-control" required maxlength="60" placeholder="How you'd like your signature to appear" />
+          </div>
+          <div class="form-group">
+            <label for="sigMsg">Short Message (Optional)</label>
+            <input id="sigMsg" class="form-control" maxlength="160" placeholder="A brief blessing or wish..." />
+          </div>
+          <button type="submit" class="btn btn-purple" style="width:100%;">Sign the Memory Wall</button>
+        </form>
+
+        <!-- Letters to Our Future (Strictly Private) -->
+        <form id="letterForm" class="card">
+          <span class="kicker">Private · For Charles &amp; Grace Only</span>
+          <h3 class="serif" style="font-size:1.65rem;color:var(--purple);margin-bottom:0.4rem;">Send a Private Prayer or Letter</h3>
+          <p style="font-size:0.83rem;color:var(--muted);margin:0 0 0.85rem;">All prayers, blessings, and letters are kept <strong>strictly private</strong> for Charles &amp; Grace and are never displayed publicly.</p>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="letName">Your Name *</label>
+              <input id="letName" class="form-control" required maxlength="60" placeholder="Your name" />
+            </div>
+            <div class="form-group">
+              <label for="letCat">Category *</label>
+              <select id="letCat" class="form-control">
+                <option value="Prayer">Prayer (Private)</option>
+                <option value="Date Idea">Date Idea / Place to Visit (Private)</option>
+                <option value="Advice">Marital Advice (Private)</option>
+                <option value="Wish">Wedding Wish (Private)</option>
+                <option value="Memory">Favourite Memory (Private)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="letMsg">Your Private Message *</label>
+            <textarea id="letMsg" rows="3" class="form-control" required maxlength="800" placeholder="Share a private prayer, Ghanaian date idea, blessing, or advice for Charles &amp; Grace..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-navy" style="width:100%;">Send Privately to Charles &amp; Grace</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. WEDDING GALLERY & GUEST PHOTO UPLOADS -->
+  <section id="gallery" class="sec-purple">
+    <div class="container">
+      <div class="section-header">
+        <span class="kicker">Moments Captured</span>
+        <h2>Wedding Gallery &amp; Guest Uploads</h2>
+        <p>Browse our pre-wedding portraits and share photos you capture on the wedding day. Guest uploads are reviewed before appearing publicly.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-1.jpg', 'Charles & Grace')"><img src="assets/images/gallery-1.jpg" alt="Pre-wedding 1" loading="lazy" /></div>
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-2.jpg', 'Joy & Laughter')"><img src="assets/images/gallery-2.jpg" alt="Pre-wedding 2" loading="lazy" /></div>
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-3.jpg', 'Love & Warmth')"><img src="assets/images/gallery-3.jpg" alt="Pre-wedding 3" loading="lazy" /></div>
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-4.jpg', 'Grace Found Charles')"><img src="assets/images/gallery-4.jpg" alt="Pre-wedding 4" loading="lazy" /></div>
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-5.jpg', 'Golden Season')"><img src="assets/images/gallery-5.jpg" alt="Pre-wedding 5" loading="lazy" /></div>
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-6.jpg', 'Forever Smiles')"><img src="assets/images/gallery-6.jpg" alt="Pre-wedding 6" loading="lazy" /></div>
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-7.jpg', 'Red & Warmth')"><img src="assets/images/gallery-7.jpg" alt="Pre-wedding 7" loading="lazy" /></div>
+        <div class="gallery-item" onclick="openLightbox('assets/images/gallery-8.jpg', '26 December 2026')"><img src="assets/images/gallery-8.jpg" alt="Pre-wedding 8" loading="lazy" /></div>
+      </div>
+
+      <!-- Guest Photo Upload Box -->
+      <div class="card-dark" style="margin-top:2.2rem;max-width:680px;margin-left:auto;margin-right:auto;">
+        <span class="kicker">Share Your Wedding Day Photos</span>
+        <h3 class="serif" style="font-size:1.7rem;margin-bottom:0.4rem;">Upload Photos for Charles &amp; Grace</h3>
+        <p style="color:var(--lilac);font-size:0.9rem;margin-top:0;">Up to <strong id="maxPhotosLabel">10</strong> photos per guest (JPG, PNG, or WebP; max 8 MB each). All uploads stay private until approved by Charles &amp; Grace.</p>
+        <form id="photoUploadForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="upGuestName">Your Name *</label>
+              <input id="upGuestName" class="form-control" required placeholder="Your name" />
+            </div>
+            <div class="form-group">
+              <label for="upCaption">Short Caption (Optional)</label>
+              <input id="upCaption" class="form-control" placeholder="e.g. At the chapel entrance!" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="upFiles">Select Photos *</label>
+            <input id="upFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">Upload Photos for Review</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. COUPLE'S CORNER -->
+  <section id="couples-corner" class="sec-lilac">
+    <div class="container">
+      <div class="section-header">
+        <span class="kicker">Love · Faith · Grace</span>
+        <h2>Couple's Corner</h2>
+        <p>Reflections we carry and scriptures anchoring our home — and if you have a great date idea for us, share it privately above!</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="grid-2" style="max-width:860px;margin:0 auto;">
+        <div class="card">
+          <span class="kicker">Marriage Reflections</span>
+          <h3 class="serif" style="font-size:1.55rem;color:var(--purple);margin-bottom:0.6rem;">Promises We Carry</h3>
+          <p style="font-size:0.93rem;">Always make room to listen with patience, speak with kindness, and walk side by side through every season.</p>
+          <p style="font-size:0.93rem;margin-bottom:0;"><strong>Our heart for our home:</strong> Faith, laughter, peace, wisdom, and choosing each other every single day.</p>
+        </div>
+        <div class="card">
+          <span class="kicker">Scripture Anchors</span>
+          <h3 class="serif" style="font-size:1.55rem;color:var(--purple);margin-bottom:0.6rem;">Words That Guide Us</h3>
+          <p style="font-size:0.92rem;"><em>“Two are better than one… a threefold cord is not quickly broken.”</em><br /><strong>— Ecclesiastes 4:9–12</strong></p>
+          <p style="font-size:0.92rem;margin-bottom:0;"><em>“Love is patient, love is kind… It always protects, always trusts, always hopes, always perseveres.”</em><br /><strong>— 1 Corinthians 13:4–7</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. GIFTS & CONTRIBUTIONS (MOMO + VISA/MASTERCARD ONLY — NO BANK TRANSFERS) -->
+  <section id="gifts" class="sec-navy">
+    <div class="container" style="max-width:860px;">
+      <div class="section-header">
+        <span class="kicker">Bless Our Beginning</span>
+        <h2>Wedding Gifts &amp; Contributions</h2>
+        <p>Your presence and prayers are our greatest gift. If you wish to honour us with a monetary gift, you may contribute via <strong>Ghana Mobile Money</strong> or <strong>International Visa / Mastercard</strong>.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="card-dark" style="margin-bottom:1.2rem;text-align:center;border-style:dashed;" id="paymentModeBanner">
+        <strong style="color:var(--gold-light);">Test / Preview Mode Active:</strong> Live payment processing will only be activated once Charles &amp; Grace approve merchant setup and complete end-to-end testing. No real charges are made in preview mode.
+      </div>
+
+      <div class="grid-2">
+        <!-- Ghana Mobile Money -->
+        <form id="momoForm" class="card-dark">
+          <span class="kicker">Method 1 · Ghana Mobile Money</span>
+          <h3 class="serif" style="font-size:1.65rem;color:var(--gold-light);margin-bottom:0.6rem;">Mobile Money Gift (GHS)</h3>
+          <p style="font-size:0.86rem;color:var(--lilac);margin-top:0;">Verified MoMo gifts automatically send a personalised thank-you SMS from Charles &amp; Grace.</p>
+          <div class="form-group">
+            <label for="momoGuestName">Your Name *</label>
+            <input id="momoGuestName" class="form-control" required placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="momoPhone">MoMo Phone Number (for SMS Thank You) *</label>
+            <input id="momoPhone" class="form-control" required placeholder="e.g. 024 XXX XXXX" />
+          </div>
+          <div class="form-group">
+            <label for="momoAmount">Amount (GHS) *</label>
+            <input id="momoAmount" type="number" min="1" step="any" class="form-control" required placeholder="e.g. 500" />
+          </div>
+          <button type="submit" class="btn btn-gold" style="width:100%;">Give via Mobile Money</button>
+        </form>
+
+        <!-- International Visa / Mastercard -->
+        <form id="cardForm" class="card-dark">
+          <span class="kicker">Method 2 · International Card</span>
+          <h3 class="serif" style="font-size:1.65rem;color:var(--gold-light);margin-bottom:0.6rem;">Visa / Mastercard Gift</h3>
+          <p style="font-size:0.86rem;color:var(--lilac);margin-top:0;">Processed securely via Paystack hosted checkout. We never see or store card numbers or CVV.</p>
+          <div class="form-group">
+            <label for="cardGuestName">Your Name *</label>
+            <input id="cardGuestName" class="form-control" required placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="cardEmail">Email Address *</label>
+            <input id="cardEmail" type="email" class="form-control" required placeholder="you@example.com" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="cardCurrency">Currency</label>
+              <select id="cardCurrency" class="form-control">
+                <option value="GHS">GHS</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cardAmount">Amount *</label>
+              <input id="cardAmount" type="number" min="1" step="any" class="form-control" required placeholder="e.g. 100" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-purple" style="width:100%;">Give via Visa / Mastercard</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. WEDDING FAQ -->
+  <section id="faq" class="sec-lilac">
+    <div class="container" style="max-width:820px;">
+      <div class="section-header">
+        <span class="kicker">Helpful Information</span>
+        <h2>Frequently Asked Questions</h2>
+        <div class="gold-rule"></div>
+      </div>
+
+      <details class="faq-item" open>
+        <summary>What time does the ceremony begin and where is the venue?</summary>
+        <p>The Solemnization of Holy Matrimony begins promptly at <strong>12:30 PM</strong> on <strong>Saturday, 26th December, 2026</strong> at <strong>Haggai Methodist Chapel, Amasaman</strong>. Use the one-tap Google Maps button in the Wedding Details section above for direct directions.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is the dress code?</summary>
+        <p><strong>Pastel Colours!</strong> Soft, celebratory pastel shades are warmly encouraged to complement our wedding palette of Purple, Lilac, Navy Blue, and Gold.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can family and friends abroad watch the wedding online?</summary>
+        <p>Yes! A dedicated <strong>Zoom Livestream</strong> will be available right in the <em>Watch Online</em> section of this website. Check back closer to 26 December 2026 for the live Join button and passcode.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can guests take and share photos from the day?</summary>
+        <p>Absolutely! We would love to see the wedding through your eyes. Upload your favourite moments directly in the <em>Wedding Gallery</em> section above or tag <strong>#GracefoundCharles</strong>.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Who can I contact if I have questions about directions or attendance?</summary>
+        <p>Please reach out to our wedding RSVP contacts: <strong>Albert (0540731744)</strong>, <strong>Margaret (0543791156)</strong>, or <strong>Comfort (0249187826)</strong>.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="tagline">LOVE &nbsp;•&nbsp; FAITH &nbsp;•&nbsp; GRACE &nbsp;•&nbsp; FOREVER</div>
+    <h3 class="script" style="font-size:2.4rem;color:var(--gold-light);margin-bottom:0.3rem;">Grace Found Charles</h3>
+    <p style="margin:0;font-size:0.9rem;">Charles Cudjoe Dapuliga &amp; Grace Ewurama Woode &nbsp;·&nbsp; 26 December 2026 &nbsp;·&nbsp; #GracefoundCharles</p>
+    <a href="admin.html" class="admin-link">Couple's Private Admin Dashboard</a>
+  </footer>
+
+  <!-- LIGHTBOX / THANK-YOU MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
