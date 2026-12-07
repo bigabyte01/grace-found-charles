@@ -247,8 +247,8 @@
 
       // Render RSVPs
       document.getElementById("rsvpTableWrap").innerHTML = rsvps.length ? `
-        <table><thead><tr><th>Name</th><th>Contact</th><th>Attendance</th><th>Guests</th><th>Note</th><th>Date</th></tr></thead><tbody>
-        ${rsvps.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.attendance)}</td><td>${esc(r.guests)}</td><td>${esc(r.note)}</td><td>${new Date(r.created_at).toLocaleDateString()}</td></tr>`).join("")}
+        <table><thead><tr><th>Name</th><th>Contact</th><th>Attendance</th><th>Adults</th><th>Children</th><th>Note</th><th>Date</th></tr></thead><tbody>
+        ${rsvps.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.attendance)}</td><td>${esc(r.guests)}</td><td>${r.bringing_children ? esc(r.children_count || 1) : "0 (No)"}</td><td>${esc(r.note)}</td><td>${new Date(r.created_at).toLocaleDateString()}</td></tr>`).join("")}
         </tbody></table>` : "<p style='color:var(--lilac);'>No RSVP submissions yet.</p>";
 
       // Render Gifts
@@ -310,7 +310,7 @@
 
     document.getElementById("expRsvpCsv").addEventListener("click", async () => {
       const rsvps = await window.WeddingDB.getRsvps();
-      const rows = [["Name","Contact","Attendance","Guests","Note","Timestamp"], ...rsvps.map(r => [r.name, r.contact, r.attendance, r.guests, r.note, r.created_at])];
+      const rows = [["Name","Contact","Attendance","Adults","Bringing Children","Children Count","Note","Timestamp"], ...rsvps.map(r => [r.name, r.contact, r.attendance, r.guests, r.bringing_children ? "Yes" : "No", r.children_count || 0, r.note, r.created_at])];
       const csv = rows.map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
