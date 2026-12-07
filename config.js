@@ -1,0 +1,59 @@
+/**
+ * GRACE FOUND CHARLES — Site Configuration
+ * ----------------------------------------
+ * Works immediately in Local Preview Mode (zero setup!).
+ * To go LIVE on free-tier hosting (Supabase + Cloudflare Pages / Netlify):
+ *   1. Paste your free Supabase Project URL and Anon Key below.
+ *   2. Paste your Paystack Public Key ONLY after merchant approval & testing.
+ *   3. Never put secret keys here — keep secrets inside Supabase Edge Functions.
+ */
+window.WEDDING_CONFIG = {
+  // Mode: "local" works immediately in browser; set SUPABASE_URL + SUPABASE_ANON_KEY for live cloud DB
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: "",
+
+  // Paystack Public Key (leave empty until merchant account is approved; runs safe Test Simulation otherwise)
+  PAYSTACK_PUBLIC_KEY: "",
+  LIVE_PAYMENTS_ENABLED: false,
+
+  // Default Admin Passcode for Local Preview Mode (when Supabase Auth is enabled, Supabase handles login)
+  LOCAL_ADMIN_PASSCODE: "GraceFoundCharles2026",
+
+  // Editable Wedding Details (can also be updated live from admin.html)
+  defaults: {
+    siteTitle: "Grace Found Charles",
+    coupleNames: "Charles Cudjoe Dapuliga & Grace Ewurama Woode",
+    weddingDateISO: "2026-12-26T12:30:00Z",
+    weddingDateDisplay: "Saturday, 26th December, 2026 • 12:30 PM",
+    venueName: "Haggai Methodist Chapel, Amasaman",
+    venueAddress: "Haggai Methodist Chapel, Amasaman, Accra, Ghana",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Haggai+Methodist+Chapel+Amasaman+Ghana",
+    dressCode: "Pastel Colours",
+    hashtag: "#GracefoundCharles",
+
+    // Visibility Controls (toggleable from admin.html on wedding morning)
+    showProgrammePublic: false,
+
+    // Watch Online / Zoom Livestream (Charles will paste final Zoom link here or via Admin Dashboard)
+    zoomEnabled: true,
+    zoomStatus: "Link will be activated closer to 26 December 2026",
+    zoomUrl: "",
+    zoomMeetingId: "To be announced",
+    zoomPasscode: "To be announced",
+
+    // Gifts & Contributions (Ghana MoMo + International Visa/Mastercard ONLY — no bank transfers)
+    momoNetwork: "MTN Mobile Money (Confirm before launch)",
+    momoName: "Charles Cudjoe Dapuliga",
+    momoNumber: "To be confirmed before launch",
+    momoThankYouSms: "Dear [Guest Name], Charles and Grace sincerely appreciate your generous wedding gift of [Amount]. Your kindness means so much as we begin this beautiful journey together. Thank you for being part of our story. — Charles & Grace.",
+    cardThankYouPopup: "Thank you for being part of our beginning! Your generosity means so much to us. We are truly grateful for your love and support. With love, Charles & Grace.",
+
+    // Guest Upload Limit (10 default, configurable up to 15)
+    maxGuestPhotos: 10,
+    maxPhotoSizeMB: 8,
+
+    // Couple Messages
+    groomMessage: "Standing before God with Grace on 26 December 2026 is my greatest joy. She has been my peace, my strength, and my greatest blessing. Thank you for celebrating this new beginning with us.",
+    brideMessage: "[Grace's personal welcome message — editable anytime from the Private Admin Dashboard.]",
+  }
+};
