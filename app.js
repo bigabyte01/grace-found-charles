@@ -157,10 +157,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("mapsBtn").href = settings.mapsUrl;
   document.getElementById("maxPhotosLabel").textContent = settings.maxGuestPhotos;
 
-  // Hide or reveal Programme Outline until Wedding Day
+  // Hide Programme Outline until 12:00 PM on Wedding Day (or manual unlock in Admin)
   const progLocked = document.getElementById("programmeLocked");
   const progUnlocked = document.getElementById("programmeUnlocked");
-  if (settings.showProgrammePublic) {
+  const releaseTime = new Date(settings.programmeReleaseISO || "2026-12-26T12:00:00Z").getTime();
+  if (settings.showProgrammePublic || Date.now() >= releaseTime) {
     progLocked.style.display = "none";
     progUnlocked.style.display = "block";
   } else {
@@ -285,18 +286,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   await refreshCommunity();
 
+  // RSVP Children toggle
+  const hasKidsEl = document.getElementById("rsvpHasChildren");
+  const kidsGrp = document.getElementById("rsvpChildrenCountGroup");
+  hasKidsEl.addEventListener("change", () => {
+    kidsGrp.style.display = hasKidsEl.value === "Yes" ? "block" : "none";
+  });
+
   // RSVP Form
   document.getElementById("rsvpForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!checkRateLimit("rsvp", 8000)) return showToast("Please wait a moment before submitting again.");
+    const bringingChildren = hasKidsEl.value === "Yes";
+    const childrenCount = bringingChildren ? Number(document.getElementById("rsvpChildrenCount").value || 1) : 0;
     await window.WeddingDB.addRsvp({
       name: document.getElementById("rsvpName").value.trim(),
       contact: document.getElementById("rsvpContact").value.trim(),
       attendance: document.getElementById("rsvpAttendance").value,
       guests: Number(document.getElementById("rsvpGuests").value || 1),
+      bringing_children: bringingChildren,
+      children_count: childrenCount,
       note: document.getElementById("rsvpNote").value.trim(),
     });
     e.target.reset();
+    kidsGrp.style.display = "none";
     openModal(`
       <span class="kicker">RSVP Received</span>
       <h3 class="serif" style="font-size:2rem;color:var(--purple);margin:0.4rem 0;">Thank You!</h3>
@@ -361,12 +374,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         showToast(`Skipped "${file.name}": exceeds ${settings.maxPhotoSizeMB} MB limit.`);
         continue;
       }
-      const dataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(file);
-      });
-      await window.WeddingDB.addGuestPhoto({ guestName, caption, fileName: file.name, dataUrl });
+      await window.WeddingDB.addGuestPhoto({ guestName, caption }, file);
       uploaded++;
     }
     e.target.reset();
