@@ -317,6 +317,23 @@ section { padding: 4.5rem 1.25rem; position: relative; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
 
+.story-feature {
+  max-width: 900px;
+  margin: 0 auto 2rem;
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 1.8rem;
+  align-items: center;
+}
+.story-feature img {
+  border-radius: 14px;
+  border: 2px solid var(--gold);
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
 /* Love Story Timeline */
 .story-card {
   background: var(--ivory);
@@ -588,9 +605,19 @@ footer .tagline {
   .gallery-grid { grid-template-columns: repeat(2, 1fr); }
   .service-list { columns: 1; }
 }
-@media (max-width: 720px) {
-  .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  .menu-toggle { display: block; }
+@media (max-width: 760px) {
+  .grid-2, .grid-3, .story-feature { grid-template-columns: 1fr; }
+  .story-feature img { height: 280px; }
+  .brand { font-size: 1.02rem; letter-spacing: 0.03em; white-space: nowrap; }
+  .hero { padding: 5.5rem 1rem 3rem; }
+  .hero::after { inset: 10px; }
+  .countdown { grid-template-columns: repeat(4, 1fr); gap: 0.5rem; max-width: 340px; }
+  .cd-num { font-size: 1.55rem; }
+  .cd-lbl { font-size: 0.62rem; }
+  section { padding: 3.2rem 1rem; }
+  .card, .card-dark, .zoom-panel { padding: 1.25rem; }
+  #photoOrderList { columns: 1 !important; }
+  .menu-toggle { display: block; flex-shrink: 0; }
   .nav-links {
     display: none;
     position: absolute;
