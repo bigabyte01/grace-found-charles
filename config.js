@@ -8,9 +8,9 @@
  *   3. Never put secret keys here — keep secrets inside Supabase Edge Functions.
  */
 window.WEDDING_CONFIG = {
-  // Mode: "local" works immediately in browser; set SUPABASE_URL + SUPABASE_ANON_KEY for live cloud DB
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  // Live Supabase Cloud Database (Free Tier — $0/month)
+  SUPABASE_URL: "https://kbirzvhwcxtzowwkggip.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_KqkelLA3_Ujo4J0nnKv8hQ_fpLZbt90",
 
   // Paystack Public Key (Test Mode active; switch to pk_live_ and LIVE_PAYMENTS_ENABLED: true only after full testing)
   PAYSTACK_PUBLIC_KEY: "pk_test_e7064479e25a365d14f27ab53ed70c1aa84f3cbd",
