@@ -42,7 +42,15 @@ window.WeddingDB = (function () {
         return JSON.parse(JSON.stringify(SEED));
       }
       const parsed = JSON.parse(raw);
-      parsed.settings = Object.assign({}, window.WEDDING_CONFIG.defaults, parsed.settings || {});
+      const savedSettings = Object.assign({}, parsed.settings || {});
+      // Never let an old cached placeholder override updated defaults from config.js
+      if (savedSettings.brideMessage && savedSettings.brideMessage.startsWith("[Grace")) {
+        delete savedSettings.brideMessage;
+      }
+      if (savedSettings.weddingDateISO === "2026-12-26T12:30:00Z") {
+        delete savedSettings.weddingDateISO;
+      }
+      parsed.settings = Object.assign({}, window.WEDDING_CONFIG.defaults, savedSettings);
       ["rsvps", "signatures", "letters", "guestPhotos", "gifts"].forEach(k => { parsed[k] = parsed[k] || []; });
       return parsed;
     } catch {
