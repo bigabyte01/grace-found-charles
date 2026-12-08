@@ -44,13 +44,17 @@
       <h2 class="serif" style="font-size:1.9rem;color:var(--gold-light);margin-bottom:0.5rem;">Sign In</h2>
       <p style="font-size:0.88rem;color:var(--lilac);">Enter your private admin passcode to manage RSVPs, moderate guestbook &amp; photos, update the Zoom link, or export your Wedding Memory Capsule.</p>
       <form id="loginForm">
+        <div class="form-group" id="adminEmailGroup" style="display:none;">
+          <label for="adminEmail">Admin Email</label>
+          <input id="adminEmail" type="email" class="form-control" placeholder="charles@example.com" />
+        </div>
         <div class="form-group">
-          <label for="adminPass">Admin Passcode</label>
+          <label for="adminPass" id="adminPassLabel">Admin Passcode</label>
           <input id="adminPass" type="password" class="form-control" required placeholder="Enter passcode" />
         </div>
         <button type="submit" class="btn btn-gold" style="width:100%;">Unlock Dashboard</button>
       </form>
-      <p style="font-size:0.76rem;color:var(--lilac);margin-top:0.9rem;">Preview default passcode: <code>GraceFoundCharles2026</code> (change before launch or enable Supabase Auth).</p>
+      <p id="loginHint" style="font-size:0.76rem;color:var(--lilac);margin-top:0.9rem;">Preview default passcode: <code>GraceFoundCharles2026</code> (switches to Supabase email/password automatically when Cloud Mode is connected).</p>
     </div>
 
     <!-- DASHBOARD BODY -->
@@ -147,8 +151,9 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="config.js"></script>
-  <script src="db.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js?v=4"></script>
+  <script src="db.js?v=4"></script>
   <script>
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3500); }
@@ -274,21 +279,50 @@
     window.modLet = async (id, st) => { await window.WeddingDB.setLetterStatus(id, st); toast("Letter updated."); loadDashboard(); };
     window.modPho = async (id, st) => { await window.WeddingDB.setPhotoStatus(id, st); toast("Photo updated."); loadDashboard(); };
 
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
+    function unlockUI() {
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("dashBody").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "inline-flex";
+      loadDashboard();
+    }
+
+    if (window.WeddingDB.isCloud()) {
+      document.getElementById("adminEmailGroup").style.display = "block";
+      document.getElementById("adminEmail").required = true;
+      document.getElementById("adminPassLabel").textContent = "Admin Password";
+      document.getElementById("adminPass").placeholder = "Enter your Supabase admin password";
+      document.getElementById("loginHint").textContent = "Cloud Mode active — sign in with your Charles & Grace Supabase admin account.";
+      window.WeddingDB.isAdmin().then(ok => { if (ok) unlockUI(); });
+    } else if (sessionStorage.getItem("gfc_admin_ok") === "1") {
+      unlockUI();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (window.WeddingDB.isCloud()) {
+        try {
+          const ok = await window.WeddingDB.signIn(
+            document.getElementById("adminEmail").value.trim(),
+            document.getElementById("adminPass").value
+          );
+          if (ok) unlockUI();
+          else toast("Signed in, but this email is not listed in the admins table.");
+        } catch (err) {
+          toast(err.message || "Sign-in failed. Check your email and password.");
+        }
+        return;
+      }
       if (document.getElementById("adminPass").value === window.WEDDING_CONFIG.LOCAL_ADMIN_PASSCODE) {
         sessionStorage.setItem("gfc_admin_ok", "1");
-        document.getElementById("loginGate").style.display = "none";
-        document.getElementById("dashBody").style.display = "block";
-        document.getElementById("logoutBtn").style.display = "inline-flex";
-        loadDashboard();
+        unlockUI();
       } else {
         toast("Incorrect admin passcode.");
       }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
       sessionStorage.removeItem("gfc_admin_ok");
+      await window.WeddingDB.signOut();
       location.reload();
     });
 
@@ -403,12 +437,7 @@
       a.click();
     });
 
-    if (sessionStorage.getItem("gfc_admin_ok") === "1") {
-      document.getElementById("loginGate").style.display = "none";
-      document.getElementById("dashBody").style.display = "block";
-      document.getElementById("logoutBtn").style.display = "inline-flex";
-      loadDashboard();
-    }
+    // Init handled above for both Cloud Mode & Local Mode
   </script>
 </body>
 </html>
