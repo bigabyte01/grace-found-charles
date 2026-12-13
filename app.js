@@ -119,7 +119,7 @@ window.openLightbox = function (src, caption) {
 function containsInappropriateContent(text) {
   const clean = String(text || "").toLowerCase();
   const blockedPatterns = [
-    /\b(fuck|shit|bitch|bastard|asshole|dick|pussy|whore|slut|cunt|retard|idiot|stupid|ugly|loser|trash|scam|fake|curse|divorce|cheater|cheat|hate you|won't last|will fail|break up|breakup|gold digger|foolish|nonsense|ashawo|kwasia|gyimii|aboa|broke my heart|broken heart|heartbreak|don't marry|do not marry|mistake|regret|run away|juju|witch|evil)\b/i,
+    /\b(fuck|shit|bitch|bastard|asshole|dick|pussy|whore|slut|cunt|retard|idiot|stupid|ugly|loser|trash|scam|fake|curse|divorce|cheater|cheat|hate you|won't last|will fail|break up|breakup|gold digger|foolish|nonsense|ashawo|kwasia|gyimii|aboa|broke my heart|broken heart|heartbreak|don't marry|do not marry|mistake|regret|run away|juju|witch|evil|sad|unhappy|punish|punishment|judge|judging|crazy|mad|wicked|miserable|pathetic|disgusting|horrible|terrible|shame|ashamed|karma|revenge|betray|betrayed|liar|lying|toxic|abusive|nasty|greedy|selfish|jealous|bitter|doomed|cursed|disaster|ruined|suffer|suffering|worthless|useless|heartless|cruel|spiteful|unfaithful|infidelity|side chick|sidechick|fraud|thief|stole my|despise|hatred|demon|devil)\b/i,
     /(https?:\/\/|www\.|\.com|\.net|\.xyz)/i
   ];
   return blockedPatterns.some(rx => rx.test(clean));
