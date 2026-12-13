@@ -185,10 +185,9 @@ window.WeddingDB = (function () {
       return isCloud() ? cloudList("rsvps", false) : localList("rsvps", false);
     },
 
-    // ---------- Signature Memory Wall (auto-approved unless flagged as "blocked") ----------
+    // ---------- Signature Memory Wall (every post requires admin approval; flagged = "blocked") ----------
     async addSignature(entry) {
-      const allowed = ["approved", "pending", "blocked"];
-      const status = allowed.includes(entry.status) ? entry.status : "approved";
+      const status = entry.status === "blocked" ? "blocked" : "pending";
       const record = { id: uid("sig"), name: entry.name, message: entry.message || "", status };
       if (isCloud()) await cloudInsert("signatures", record);
       else localInsert("signatures", Object.assign({ created_at: nowIso() }, record));
@@ -209,6 +208,64 @@ window.WeddingDB = (function () {
       const db = loadLocal();
       db.signatures = db.signatures.map(x => (x.id === id ? Object.assign({}, x, { name, message }) : x));
       saveLocal(db);
+    },
+    async checkPendingSignatureAlert(threshold = 10) {
+      const step = Math.max(1, Number(threshold) || 10);
+      if (isCloud()) {
+        try {
+          const { data, error } = await getClient().rpc("check_pending_signature_alert", { threshold: step });
+          if (error || !data) {
+            if (error) console.warn("Pending signature alert check skipped:", error);
+            return { should_notify: false, pending_count: 0 };
+          }
+          return data;
+        } catch (err) {
+          console.warn("Pending signature alert check skipped:", err);
+          return { should_notify: false, pending_count: 0 };
+        }
+      }
+      const pending = loadLocal().signatures.filter(x => x.status === "pending").length;
+      const prev = Number(localStorage.getItem("gfc_last_sig_alert_count") || 0);
+      if (pending < step) {
+        localStorage.setItem("gfc_last_sig_alert_count", "0");
+        return { should_notify: false, pending_count: pending };
+      }
+      if (prev === 0 || (pending - prev) >= step) {
+        localStorage.setItem("gfc_last_sig_alert_count", String(pending));
+        return { should_notify: true, pending_count: pending };
+      }
+      return { should_notify: false, pending_count: pending };
+    },
+    async sendModerationAlertEmail(targetEmailOrToken, pendingCount, isTest = false) {
+      const target = String(targetEmailOrToken || "").trim();
+      if (!target) return { ok: false, skipped: true };
+      const res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(target), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: JSON.stringify({
+          _subject: isTest
+            ? "Grace Found Charles — Activate / Test Signature Wall Alerts"
+            : `Grace Found Charles: ${pendingCount} Signature Wall wishes awaiting approval`,
+          _captcha: "false",
+          _template: "table",
+          Event: "Grace Found Charles Wedding Website",
+          Pending_Wishes: String(pendingCount),
+          Message: isTest
+            ? `Test/activation alert from your Admin Dashboard. Once you click Activate Form (first time only), you will automatically be emailed whenever ${pendingCount} Signature Wall wishes are waiting for your approval.`
+            : `You have ${pendingCount} guest wishes waiting on the Signature Memory Wall. Sign in to your private Admin Dashboard to review and approve them.`,
+          Admin_Dashboard: "https://bigabyte01.github.io/grace-found-charles/admin.html",
+        }),
+      });
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+      return { ok: res.ok, data };
     },
 
     // ---------- Private prayers / letters / date ideas ----------
