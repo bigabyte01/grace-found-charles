@@ -482,7 +482,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     e.preventDefault();
     const files = Array.from(upFilesEl.files || []);
     const guestName = document.getElementById("upGuestName").value.trim();
-    const caption = document.getElementById("upCaption").value.trim();
+    const rawCaption = document.getElementById("upCaption").value.trim();
+    const visibility = document.getElementById("upVisibility").value;
+    const isPrivate = visibility === "private";
+    const caption = isPrivate
+      ? (rawCaption ? `[Private Only] ${rawCaption}` : "[Private Only]")
+      : rawCaption;
     const maxCount = settings.maxGuestPhotos || 10;
     const maxBytes = (settings.maxPhotoSizeMB || 8) * 1024 * 1024;
     const allowed = ["image/jpeg", "image/png", "image/webp"];
@@ -514,8 +519,40 @@ document.addEventListener("DOMContentLoaded", async () => {
     e.target.reset();
     previewBox.style.display = "none";
     if (uploaded > 0) {
-      showToast(`${uploaded} photo(s) uploaded! They will appear once approved by Charles & Grace.`);
+      showToast(
+        isPrivate
+          ? `${uploaded} photo(s) uploaded privately for Charles & Grace only!`
+          : `${uploaded} photo(s) uploaded! They will appear in the gallery once approved by Charles & Grace.`
+      );
     }
+  });
+
+  // Direct MoMo Number Copy Buttons
+  document.querySelectorAll(".copy-momo-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const num = btn.dataset.number;
+      const name = btn.dataset.name;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(num);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = num;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+        showToast(`Copied ${num} (${name})!`);
+      } catch {
+        showToast(`MoMo Number: ${num} (${name})`);
+      }
+    });
   });
 
   // Update Payment Mode Banner automatically based on Paystack key
