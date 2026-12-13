@@ -347,13 +347,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     await window.WeddingDB.addSignature({
       name,
       message,
-      status: isFlagged ? "blocked" : "pending",
+      status: isFlagged ? "blocked" : "approved",
     });
     e.target.reset();
     if (isFlagged) {
       showToast("Your message was held by our automated filter and will not appear publicly.");
     } else {
-      showToast("Thank you! Your signature has been submitted for approval by Charles & Grace.");
+      await refreshCommunity();
+      showToast("Thank you! Your signature is now live on Charles & Grace's Memory Wall.");
     }
   });
 
