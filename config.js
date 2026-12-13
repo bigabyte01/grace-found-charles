@@ -12,9 +12,9 @@ window.WEDDING_CONFIG = {
   SUPABASE_URL: "https://kbirzvhwcxtzowwkggip.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_KqkelLA3_Ujo4J0nnKv8hQ_fpLZbt90",
 
-  // Paystack Public Key (Test Mode active; switch to pk_live_ and LIVE_PAYMENTS_ENABLED: true only after full testing)
-  PAYSTACK_PUBLIC_KEY: "pk_test_e7064479e25a365d14f27ab53ed70c1aa84f3cbd",
-  LIVE_PAYMENTS_ENABLED: false,
+  // Paystack Live Public Key (Live Mode active — Ghana MoMo + International Visa/Mastercard)
+  PAYSTACK_PUBLIC_KEY: "pk_live_37dda8eff0a50948db5b34f63520cb96a65766cd",
+  LIVE_PAYMENTS_ENABLED: true,
 
   // Default Admin Passcode for Local Preview Mode (when Supabase Auth is enabled, Supabase handles login)
   LOCAL_ADMIN_PASSCODE: "GraceFoundCharles2026",
