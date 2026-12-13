@@ -35,14 +35,16 @@ window.WEDDING_CONFIG = {
     // Visibility Controls (toggleable from admin.html on wedding morning)
     showProgrammePublic: false,
 
-    // Watch Online / Zoom Livestream (Charles will paste final Zoom link here or via Admin Dashboard)
+    // Watch Online / Embedded Live Stream + Zoom (editable anytime in admin.html)
     zoomEnabled: true,
-    zoomStatus: "Link will be activated closer to 26 December 2026",
+    zoomStatus: "Stream & Zoom link will activate on 26 December 2026 at 12:30 PM",
+    streamEmbedUrl: "",
     zoomUrl: "",
     zoomMeetingId: "To be announced",
     zoomPasscode: "To be announced",
 
     // Gifts & Contributions (Ghana MoMo + International Visa/Mastercard ONLY — no bank transfers)
+    payoutNote: "All verified Mobile Money and Visa/Mastercard gifts go directly to Charles & Grace's verified wedding settlement account.",
     momoNetwork: "MTN Mobile Money (Confirm before launch)",
     momoName: "Charles Cudjoe Dapuliga",
     momoNumber: "To be confirmed before launch",
