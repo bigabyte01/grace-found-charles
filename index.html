@@ -154,27 +154,37 @@
     </div>
   </section>
 
-  <!-- 4. WATCH ONLINE (ZOOM LIVESTREAM LOUNGE) -->
+  <!-- 4. WATCH ONLINE (EMBEDDED LIVE STREAM + ZOOM SANCTUARY) -->
   <section id="watch-online" class="sec-purple">
     <div class="container">
       <div class="zoom-panel">
         <div class="live-pill"><span class="live-dot"></span> Virtual Wedding Sanctuary</div>
-        <h2 class="serif" style="font-size:clamp(2rem,4vw,2.9rem);margin-bottom:0.5rem;">Watch the Ceremony Online</h2>
-        <p style="color:var(--lilac-soft);max-width:640px;margin:0 auto 1.4rem;">
-          Unable to join us physically in Amasaman? Celebrate with Charles &amp; Grace live from anywhere in the world via Zoom on <strong>Saturday, 26th December, 2026 at 12:30 PM (GMT)</strong>.
+        <h2 class="serif" style="font-size:clamp(2rem,4vw,2.9rem);margin-bottom:0.5rem;">Watch the Ceremony Live</h2>
+        <p style="color:var(--lilac-soft);max-width:650px;margin:0 auto 1.4rem;">
+          Joining us from afar? Watch Charles &amp; Grace live right here on the page or join via Zoom on <strong>Saturday, 26th December, 2026 at 12:30 PM (GMT)</strong>.
         </p>
 
-        <div class="card-dark" style="max-width:560px;margin:0 auto 1.5rem;text-align:left;">
+        <!-- Embedded Live Stream Video Player -->
+        <div class="stream-embed-wrap" id="streamEmbedWrap">
+          <div class="stream-placeholder" id="streamPlaceholder">
+            <span class="kicker" style="color:var(--gold-light);">Live Stream Player</span>
+            <h3 class="serif" style="font-size:1.7rem;color:var(--white);margin:0.25rem 0 0.4rem;">Going Live on 26 December 2026</h3>
+            <p style="color:var(--lilac-soft);font-size:0.88rem;max-width:440px;margin:0;">When the ceremony begins, the live video stream will play right inside this window — no extra apps needed.</p>
+          </div>
+        </div>
+
+        <div class="card-dark" style="max-width:560px;margin:0 auto 1.4rem;text-align:left;">
           <div style="display:grid;gap:0.55rem;font-size:0.95rem;">
-            <div><strong style="color:var(--gold-light);">Status:</strong> <span id="zoomStatusText">Link will be activated closer to 26 December 2026</span></div>
+            <div><strong style="color:var(--gold-light);">Status:</strong> <span id="zoomStatusText">Stream &amp; Zoom link will activate on 26 December 2026 at 12:30 PM</span></div>
             <div><strong style="color:var(--gold-light);">Zoom Meeting ID:</strong> <span id="zoomIdText">To be announced</span></div>
             <div><strong style="color:var(--gold-light);">Passcode:</strong> <span id="zoomPassText">To be announced</span></div>
           </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.85rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.8rem;">
           <a id="zoomJoinBtn" href="#watch-online" class="btn btn-gold">Join Zoom Ceremony (Coming Soon)</a>
-          <a href="#programme" class="btn btn-outline">Follow Along With Order of Service</a>
+          <a href="assets/images/zoom-background.jpg" download="Grace_Found_Charles_Zoom_Background.jpg" class="btn btn-purple">Download Wedding Zoom Background</a>
+          <a href="#programme" class="btn btn-outline">Order of Service</a>
         </div>
       </div>
     </div>
@@ -426,11 +436,19 @@
         <div class="gallery-item" onclick="openLightbox('assets/images/gallery-8.jpg', '26 December 2026')"><img src="assets/images/gallery-8.jpg" alt="Pre-wedding 8" loading="lazy" /></div>
       </div>
 
-      <!-- Guest Photo Upload Box -->
-      <div class="card-dark" style="margin-top:2.2rem;max-width:680px;margin-left:auto;margin-right:auto;">
+      <!-- Guest Photo Upload Box (with Photo Prompts & Optional Pre-Designed Wedding Frames) -->
+      <div class="card-dark" style="margin-top:2.2rem;max-width:700px;margin-left:auto;margin-right:auto;">
         <span class="kicker">Share Your Wedding Day Photos</span>
-        <h3 class="serif" style="font-size:1.7rem;margin-bottom:0.4rem;">Upload Photos for Charles &amp; Grace</h3>
-        <p style="color:var(--lilac);font-size:0.9rem;margin-top:0;">Up to <strong id="maxPhotosLabel">10</strong> photos per guest (JPG, PNG, or WebP; max 8 MB each). All uploads stay private until approved by Charles &amp; Grace.</p>
+        <h3 class="serif" style="font-size:1.75rem;margin-bottom:0.35rem;">Upload Photos for Charles &amp; Grace</h3>
+        <p style="color:var(--lilac);font-size:0.88rem;margin:0;">Ideas of moments we would love to see from you (whether in person or watching online!):</p>
+        <div class="prompt-pills">
+          <span class="prompt-pill">Selfie Watching Online</span>
+          <span class="prompt-pill">Your Pastel Outfit</span>
+          <span class="prompt-pill">Arriving at Haggai Chapel</span>
+          <span class="prompt-pill">Candid Laughter &amp; Joy</span>
+          <span class="prompt-pill">Group Shot With Family</span>
+        </div>
+        <p style="color:var(--lilac);font-size:0.84rem;margin:0 0 1rem;">Up to <strong id="maxPhotosLabel">10</strong> photos per guest (JPG, PNG, or WebP; max 8 MB each). All uploads stay private until approved by Charles &amp; Grace.</p>
         <form id="photoUploadForm">
           <div class="grid-2">
             <div class="form-group">
@@ -439,12 +457,24 @@
             </div>
             <div class="form-group">
               <label for="upCaption">Short Caption (Optional)</label>
-              <input id="upCaption" class="form-control" placeholder="e.g. At the chapel entrance!" />
+              <input id="upCaption" class="form-control" placeholder="e.g. Watching live from London!" />
             </div>
           </div>
           <div class="form-group">
             <label for="upFiles">Select Photos *</label>
             <input id="upFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Optional Wedding Frame / Background (great for online selfies!)</label>
+            <div class="frame-options" id="frameOptions">
+              <button type="button" class="frame-opt active" data-frame="none">Original Photo</button>
+              <button type="button" class="frame-opt" data-frame="royal">Royal Navy &amp; Gold Frame</button>
+              <button type="button" class="frame-opt" data-frame="lilac">Soft Lilac &amp; Gold Frame</button>
+            </div>
+          </div>
+          <div class="frame-preview-box" id="framePreviewBox">
+            <p style="font-size:0.78rem;color:var(--gold-light);margin:0 0 0.4rem;">Live Preview of Your Framed Photo</p>
+            <canvas id="framePreviewCanvas"></canvas>
           </div>
           <button type="submit" class="btn btn-gold" style="width:100%;">Upload Photos for Review</button>
         </form>
@@ -492,6 +522,7 @@
       <div class="card-dark" style="margin-bottom:1.2rem;text-align:center;border-style:dashed;" id="paymentModeBanner">
         <strong style="color:var(--gold-light);">Test / Preview Mode Active:</strong> Live payment processing will only be activated once Charles &amp; Grace approve merchant setup and complete end-to-end testing. No real charges are made in preview mode.
       </div>
+      <p id="payoutNoteDisplay" style="text-align:center;color:var(--lilac);font-size:0.86rem;margin:0 0 1.4rem;"></p>
 
       <div class="grid-2">
         <!-- Ghana Mobile Money -->
@@ -598,8 +629,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://js.paystack.co/v1/inline.js"></script>
-  <script src="config.js?v=4"></script>
-  <script src="db.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="db.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
