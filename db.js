@@ -185,9 +185,10 @@ window.WeddingDB = (function () {
       return isCloud() ? cloudList("rsvps", false) : localList("rsvps", false);
     },
 
-    // ---------- Signature Memory Wall (every post requires admin approval; flagged = "blocked") ----------
+    // ---------- Signature Memory Wall (auto-approved unless flagged as "blocked") ----------
     async addSignature(entry) {
-      const status = entry.status === "blocked" ? "blocked" : "pending";
+      const allowed = ["approved", "pending", "blocked"];
+      const status = allowed.includes(entry.status) ? entry.status : "approved";
       const record = { id: uid("sig"), name: entry.name, message: entry.message || "", status };
       if (isCloud()) await cloudInsert("signatures", record);
       else localInsert("signatures", Object.assign({ created_at: nowIso() }, record));
