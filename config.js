@@ -55,6 +55,10 @@ window.WEDDING_CONFIG = {
     maxGuestPhotos: 10,
     maxPhotoSizeMB: 8,
 
+    // Signature Wall Moderation Email Alerts (FormSubmit AJAX — free, 1-click email activation)
+    notifyEmail: "bigabyte01@gmail.com",
+    notifyPendingThreshold: 10,
+
     // Couple Messages
     groomMessage: "Standing before God with Grace on 26 December 2026 is my greatest joy. She has been my peace, my strength, and my greatest blessing. Thank you for celebrating this new beginning with us.",
     brideMessage: "They say a journey of a thousand miles begins with a single step. I never saw this step coming—yet the Lord, who faithfully orders our steps, has guided us all the way to this beautiful day. My heart overflows with joy as I finally get to say “I do” to my Prince Charming. Thank you for celebrating and sharing in our joy.",
