@@ -476,6 +476,13 @@
             <p style="font-size:0.78rem;color:var(--gold-light);margin:0 0 0.4rem;">Live Preview of Your Framed Photo</p>
             <canvas id="framePreviewCanvas"></canvas>
           </div>
+          <div class="form-group">
+            <label for="upVisibility">Show in Public Wedding Gallery?</label>
+            <select id="upVisibility" class="form-control">
+              <option value="public" selected>Yes — share in the public wedding gallery (after approval)</option>
+              <option value="private">No — keep private for Charles &amp; Grace only</option>
+            </select>
+          </div>
           <button type="submit" class="btn btn-gold" style="width:100%;">Upload Photos for Review</button>
         </form>
       </div>
@@ -575,6 +582,31 @@
           <button type="submit" class="btn btn-purple" style="width:100%;">Give via Visa / Mastercard</button>
         </form>
       </div>
+
+      <!-- Direct Mobile Money Transfer Option -->
+      <div class="card-dark" style="margin-top:1.5rem;">
+        <span class="kicker">Alternative · Direct Mobile Money Transfer</span>
+        <h3 class="serif" style="font-size:1.65rem;color:var(--gold-light);margin-bottom:0.35rem;">Prefer Sending Directly From Your Phone?</h3>
+        <p style="font-size:0.88rem;color:var(--lilac);margin:0 0 1rem;">If you prefer not to use online checkout, you can send your gift directly via Mobile Money to either number below (tap <strong>Copy Number</strong> for easy paste):</p>
+        <div class="grid-2">
+          <div style="background:rgba(20,39,71,0.75);border:1px solid rgba(198,160,74,0.45);border-radius:12px;padding:1rem 1.15rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-light);font-weight:700;">Groom · MoMo</div>
+              <div style="font-size:1.25rem;font-weight:700;color:var(--white);letter-spacing:0.04em;">0244917557</div>
+              <div style="font-size:0.88rem;color:var(--lilac-soft);">Dapuliga Charles Cudjoe</div>
+            </div>
+            <button type="button" class="btn btn-gold copy-momo-btn" data-number="0244917557" data-name="Dapuliga Charles Cudjoe" style="padding:0.55rem 1.05rem;font-size:0.82rem;">Copy Number</button>
+          </div>
+          <div style="background:rgba(20,39,71,0.75);border:1px solid rgba(198,160,74,0.45);border-radius:12px;padding:1rem 1.15rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-light);font-weight:700;">Bride · MoMo</div>
+              <div style="font-size:1.25rem;font-weight:700;color:var(--white);letter-spacing:0.04em;">0547597501</div>
+              <div style="font-size:0.88rem;color:var(--lilac-soft);">Woode Grace Ama</div>
+            </div>
+            <button type="button" class="btn btn-gold copy-momo-btn" data-number="0547597501" data-name="Woode Grace Ama" style="padding:0.55rem 1.05rem;font-size:0.82rem;">Copy Number</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -630,7 +662,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://js.paystack.co/v1/inline.js"></script>
   <script src="config.js?v=6"></script>
-  <script src="db.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="db.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
