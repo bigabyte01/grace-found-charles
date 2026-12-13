@@ -628,7 +628,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <h3 class="serif" style="font-size:1.9rem;color:var(--purple);margin:0.3rem 0;">Thank You, ${esc(guestName)}!</h3>
           <p style="font-size:0.9rem;">Reference: <strong>${esc(ref)}</strong> &nbsp;·&nbsp; Amount: <strong>GHS ${amount.toLocaleString()}</strong></p>
           <div style="background:var(--lilac-soft);border-left:3px solid var(--gold);padding:0.9rem;text-align:left;border-radius:8px;font-size:0.86rem;margin-top:0.8rem;">
-            <strong style="color:var(--purple);">Automated Thank-You SMS to ${esc(phone)}:</strong><br />
+            <strong style="color:var(--purple);">A Note From Charles &amp; Grace:</strong><br />
             ${esc(smsPreview)}
           </div>
         `);
