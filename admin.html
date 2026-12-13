@@ -237,22 +237,29 @@
         </div>`).join("") : "<p style='color:var(--lilac);'>No private prayers or letters yet.</p>";
 
       // Render Photos
-      document.getElementById("modPhotos").innerHTML = photos.length ? photos.map(p => `
+      document.getElementById("modPhotos").innerHTML = photos.length ? photos.map(p => {
+        const isPrivateOnly = (p.caption || "").startsWith("[Private Only]");
+        return `
         <div class="mod-row">
           <div style="display:flex;align-items:center;gap:0.9rem;">
             <img src="${p.dataUrl}" style="width:68px;height:68px;object-fit:cover;border-radius:8px;border:1px solid var(--gold);" />
             <div>
-              <span class="badge badge-${esc(p.status)}">${esc(p.status)}</span>
+              ${isPrivateOnly
+                ? `<span class="badge badge-hidden">Private Only (Guest Choice)</span>`
+                : `<span class="badge badge-${esc(p.status)}">${esc(p.status)}</span>`}
               <strong style="margin-left:0.4rem;">${esc(p.guestName)}</strong>
               <div style="font-size:0.84rem;">${esc(p.caption || p.fileName)}</div>
             </div>
           </div>
           <div style="display:flex;gap:0.45rem;">
-            <button class="btn btn-gold" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','approved')">Approve</button>
-            <button class="btn btn-navy" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','hidden')">Hide</button>
+            ${isPrivateOnly ? "" : `
+              <button class="btn btn-gold" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','approved')">Approve</button>
+              <button class="btn btn-navy" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','hidden')">Hide</button>
+            `}
             <button class="btn btn-purple" style="padding:0.4rem 0.8rem;font-size:0.78rem;" onclick="modPho('${p.id}','deleted')">Delete</button>
           </div>
-        </div>`).join("") : "<p style='color:var(--lilac);'>No guest photo uploads yet.</p>";
+        </div>`;
+      }).join("") : "<p style='color:var(--lilac);'>No guest photo uploads yet.</p>";
 
       // Render RSVPs
       document.getElementById("rsvpTableWrap").innerHTML = rsvps.length ? `
