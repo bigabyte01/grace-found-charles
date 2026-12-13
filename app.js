@@ -169,10 +169,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     progUnlocked.style.display = "none";
   }
 
-  // Zoom Livestream Panel
+  // Embedded Live Stream Player + Zoom Sanctuary
   document.getElementById("zoomStatusText").textContent = settings.zoomStatus;
   document.getElementById("zoomIdText").textContent = settings.zoomMeetingId;
   document.getElementById("zoomPassText").textContent = settings.zoomPasscode;
+
+  function toEmbedUrl(raw) {
+    if (!raw) return "";
+    const u = raw.trim();
+    // Auto-convert YouTube watch / live / short URLs to embeddable player URL
+    const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+    if (u.startsWith("https://")) return u;
+    return "";
+  }
+  const embedSrc = toEmbedUrl(settings.streamEmbedUrl);
+  if (embedSrc) {
+    const wrap = document.getElementById("streamEmbedWrap");
+    wrap.innerHTML = `<iframe src="${esc(embedSrc)}" title="Charles & Grace Live Wedding Stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  }
+
+  const payoutEl = document.getElementById("payoutNoteDisplay");
+  if (payoutEl && settings.payoutNote) payoutEl.textContent = settings.payoutNote;
+
   const zoomBtn = document.getElementById("zoomJoinBtn");
   if (settings.zoomUrl && settings.zoomUrl.startsWith("http")) {
     zoomBtn.href = settings.zoomUrl;
@@ -351,10 +370,117 @@ document.addEventListener("DOMContentLoaded", async () => {
     showToast("Your letter has been lovingly delivered to Charles & Grace for review.");
   });
 
-  // Moderated Guest Photo Uploads
+  // Moderated Guest Photo Uploads + Optional Pre-Designed Wedding Frames (HTML5 Canvas)
+  let selectedFrame = "none";
+  const frameBtns = document.querySelectorAll("#frameOptions .frame-opt");
+  const upFilesEl = document.getElementById("upFiles");
+  const previewBox = document.getElementById("framePreviewBox");
+  const previewCanvas = document.getElementById("framePreviewCanvas");
+
+  function renderFramedCanvas(img, frameType, targetCanvas) {
+    const maxDim = 1200;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const iw = Math.round(img.width * scale);
+    const ih = Math.round(img.height * scale);
+
+    if (frameType === "none") {
+      targetCanvas.width = iw;
+      targetCanvas.height = ih;
+      targetCanvas.getContext("2d").drawImage(img, 0, 0, iw, ih);
+      return;
+    }
+
+    const padSide = Math.round(iw * 0.08);
+    const padTop = Math.round(ih * 0.13);
+    const padBot = Math.round(ih * 0.12);
+    const W = iw + padSide * 2;
+    const H = ih + padTop + padBot;
+    targetCanvas.width = W;
+    targetCanvas.height = H;
+    const ctx = targetCanvas.getContext("2d");
+
+    if (frameType === "royal") {
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, "#142747");
+      grad.addColorStop(0.55, "#54266F");
+      grad.addColorStop(1, "#142747");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#C6A04A";
+      ctx.lineWidth = Math.max(3, Math.round(W * 0.004));
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+      ctx.drawImage(img, padSide, padTop, iw, ih);
+      ctx.strokeStyle = "#E4C982";
+      ctx.lineWidth = Math.max(2, Math.round(W * 0.003));
+      ctx.strokeRect(padSide, padTop, iw, ih);
+
+      ctx.fillStyle = "#E4C982";
+      ctx.textAlign = "center";
+      ctx.font = `italic ${Math.round(padTop * 0.42)}px Georgia, serif`;
+      ctx.fillText("Grace Found Charles", W / 2, padTop * 0.56);
+      ctx.fillStyle = "#D8C4E6";
+      ctx.font = `600 ${Math.round(padBot * 0.24)}px 'Segoe UI', sans-serif`;
+      ctx.fillText("26 DECEMBER 2026  •  #GRACEFOUNDCHARLES", W / 2, H - padBot * 0.42);
+    } else {
+      // Soft Lilac & Gold Frame
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#F6F0FB");
+      grad.addColorStop(1, "#DFCBEA");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#C6A04A";
+      ctx.lineWidth = Math.max(3, Math.round(W * 0.004));
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+      ctx.drawImage(img, padSide, padTop, iw, ih);
+      ctx.strokeStyle = "#54266F";
+      ctx.lineWidth = Math.max(2, Math.round(W * 0.0025));
+      ctx.strokeRect(padSide, padTop, iw, ih);
+
+      ctx.fillStyle = "#54266F";
+      ctx.textAlign = "center";
+      ctx.font = `italic ${Math.round(padTop * 0.42)}px Georgia, serif`;
+      ctx.fillText("Grace Found Charles", W / 2, padTop * 0.56);
+      ctx.fillStyle = "#142747";
+      ctx.font = `600 ${Math.round(padBot * 0.24)}px 'Segoe UI', sans-serif`;
+      ctx.fillText("CELEBRATING WITH CHARLES & GRACE  •  26.12.2026", W / 2, H - padBot * 0.42);
+    }
+  }
+
+  function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  async function updateFramePreview() {
+    const file = upFilesEl.files && upFilesEl.files[0];
+    if (!file) { previewBox.style.display = "none"; return; }
+    try {
+      const img = await loadImageFile(file);
+      renderFramedCanvas(img, selectedFrame, previewCanvas);
+      previewBox.style.display = "block";
+    } catch {
+      previewBox.style.display = "none";
+    }
+  }
+
+  frameBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      frameBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedFrame = btn.dataset.frame;
+      updateFramePreview();
+    });
+  });
+  upFilesEl.addEventListener("change", updateFramePreview);
+
   document.getElementById("photoUploadForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const files = Array.from(document.getElementById("upFiles").files || []);
+    const files = Array.from(upFilesEl.files || []);
     const guestName = document.getElementById("upGuestName").value.trim();
     const caption = document.getElementById("upCaption").value.trim();
     const maxCount = settings.maxGuestPhotos || 10;
@@ -374,10 +500,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         showToast(`Skipped "${file.name}": exceeds ${settings.maxPhotoSizeMB} MB limit.`);
         continue;
       }
-      await window.WeddingDB.addGuestPhoto({ guestName, caption }, file);
+      let fileToUpload = file;
+      if (selectedFrame !== "none") {
+        const img = await loadImageFile(file);
+        const off = document.createElement("canvas");
+        renderFramedCanvas(img, selectedFrame, off);
+        const blob = await new Promise(res => off.toBlob(res, "image/jpeg", 0.90));
+        fileToUpload = new File([blob], `framed_${file.name.replace(/\.[^.]+$/, "")}.jpg`, { type: "image/jpeg" });
+      }
+      await window.WeddingDB.addGuestPhoto({ guestName, caption }, fileToUpload);
       uploaded++;
     }
     e.target.reset();
+    previewBox.style.display = "none";
     if (uploaded > 0) {
       showToast(`${uploaded} photo(s) uploaded! They will appear once approved by Charles & Grace.`);
     }
