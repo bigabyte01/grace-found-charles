@@ -119,7 +119,7 @@ window.openLightbox = function (src, caption) {
 function containsInappropriateContent(text) {
   const clean = String(text || "").toLowerCase();
   const blockedPatterns = [
-    /\b(fuck|shit|bitch|bastard|asshole|dick|pussy|whore|slut|cunt|retard|idiot|stupid|ugly|loser|trash|scam|fake|curse|divorce|cheater|cheat|hate you|won't last|will fail|break up|breakup|gold digger|foolish|nonsense|ashawo|kwasia|gyimii|aboa)\b/i,
+    /\b(fuck|shit|bitch|bastard|asshole|dick|pussy|whore|slut|cunt|retard|idiot|stupid|ugly|loser|trash|scam|fake|curse|divorce|cheater|cheat|hate you|won't last|will fail|break up|breakup|gold digger|foolish|nonsense|ashawo|kwasia|gyimii|aboa|broke my heart|broken heart|heartbreak|don't marry|do not marry|mistake|regret|run away|juju|witch|evil)\b/i,
     /(https?:\/\/|www\.|\.com|\.net|\.xyz)/i
   ];
   return blockedPatterns.some(rx => rx.test(clean));
@@ -347,14 +347,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     await window.WeddingDB.addSignature({
       name,
       message,
-      status: isFlagged ? "blocked" : "approved",
+      status: isFlagged ? "blocked" : "pending",
     });
     e.target.reset();
     if (isFlagged) {
       showToast("Your message was held by our automated filter and will not appear publicly.");
     } else {
-      await refreshCommunity();
-      showToast("Thank you! Your signature is now live on Charles & Grace's Memory Wall.");
+      showToast("Thank you! Your signature has been submitted for approval by Charles & Grace.");
+      try {
+        const threshold = Number(settings.notifyPendingThreshold || 10);
+        const alertRes = await window.WeddingDB.checkPendingSignatureAlert(threshold);
+        if (alertRes && alertRes.should_notify && settings.notifyEmail) {
+          await window.WeddingDB.sendModerationAlertEmail(settings.notifyEmail, alertRes.pending_count, false);
+        }
+      } catch (err) {
+        console.warn("Moderation email alert skipped:", err);
+      }
     }
   });
 
