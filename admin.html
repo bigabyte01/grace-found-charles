@@ -86,12 +86,14 @@
         <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Update Zoom Link, Venue &amp; Couple Messages</h2>
         <form id="settingsForm">
           <div class="grid-2">
+            <div class="form-group"><label>Embedded Live Stream URL (YouTube Live / Vimeo / Embed)</label><input id="setStreamUrl" class="form-control" placeholder="https://youtube.com/live/... or embed URL" /></div>
             <div class="form-group"><label>Zoom Join URL (paste when ready)</label><input id="setZoomUrl" class="form-control" placeholder="https://us06web.zoom.us/j/..." /></div>
-            <div class="form-group"><label>Zoom Status Text</label><input id="setZoomStatus" class="form-control" /></div>
+            <div class="form-group"><label>Zoom / Stream Status Text</label><input id="setZoomStatus" class="form-control" /></div>
             <div class="form-group"><label>Zoom Meeting ID</label><input id="setZoomId" class="form-control" /></div>
             <div class="form-group"><label>Zoom Passcode</label><input id="setZoomPass" class="form-control" /></div>
             <div class="form-group"><label>Google Maps Pin URL</label><input id="setMapsUrl" class="form-control" /></div>
             <div class="form-group"><label>Max Guest Photos per Upload (10–15)</label><input id="setMaxPhotos" type="number" min="5" max="15" class="form-control" /></div>
+            <div class="form-group"><label>Gift Payout Reassurance Note</label><input id="setPayoutNote" class="form-control" /></div>
           </div>
           <div class="grid-2">
             <div class="form-group"><label>Groom's Message</label><textarea id="setGroomMsg" rows="3" class="form-control"></textarea></div>
@@ -175,12 +177,14 @@
       document.getElementById("stGifts").textContent = gifts.length;
 
       // Populate settings form
+      document.getElementById("setStreamUrl").value = settings.streamEmbedUrl || "";
       document.getElementById("setZoomUrl").value = settings.zoomUrl || "";
       document.getElementById("setZoomStatus").value = settings.zoomStatus || "";
       document.getElementById("setZoomId").value = settings.zoomMeetingId || "";
       document.getElementById("setZoomPass").value = settings.zoomPasscode || "";
       document.getElementById("setMapsUrl").value = settings.mapsUrl || "";
       document.getElementById("setMaxPhotos").value = settings.maxGuestPhotos || 10;
+      document.getElementById("setPayoutNote").value = settings.payoutNote || "";
       document.getElementById("setGroomMsg").value = settings.groomMessage || "";
       document.getElementById("setBrideMsg").value = settings.brideMessage || "";
       document.getElementById("setShowProgramme").checked = Boolean(settings.showProgrammePublic);
@@ -329,12 +333,14 @@
     document.getElementById("settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       await window.WeddingDB.saveSettings({
+        streamEmbedUrl: document.getElementById("setStreamUrl").value.trim(),
         zoomUrl: document.getElementById("setZoomUrl").value.trim(),
         zoomStatus: document.getElementById("setZoomStatus").value.trim(),
         zoomMeetingId: document.getElementById("setZoomId").value.trim(),
         zoomPasscode: document.getElementById("setZoomPass").value.trim(),
         mapsUrl: document.getElementById("setMapsUrl").value.trim(),
         maxGuestPhotos: Number(document.getElementById("setMaxPhotos").value || 10),
+        payoutNote: document.getElementById("setPayoutNote").value.trim(),
         groomMessage: document.getElementById("setGroomMsg").value.trim(),
         brideMessage: document.getElementById("setBrideMsg").value.trim(),
         showProgrammePublic: document.getElementById("setShowProgramme").checked,
