@@ -351,7 +351,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     e.target.reset();
     if (isFlagged) {
-      showToast("Your message was held by our automated filter and will not appear publicly.");
+      showToast("Thank you! Your message has been received.");
     } else {
       await refreshCommunity();
       showToast("Thank you! Your signature is now live on Charles & Grace's Memory Wall.");
