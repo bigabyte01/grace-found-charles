@@ -127,14 +127,22 @@ window.WeddingDB = (function () {
   return {
     isCloud,
 
-    // ---------- Admin authentication (Cloud Mode) ----------
+    // ---------- Admin & Moderator authentication (Cloud Mode) ----------
     async signIn(email, password) {
       const { error } = await getClient().auth.signInWithPassword({ email, password });
       if (error) throw error;
-      return this.isAdmin();
+      return this.getRole();
     },
     async signOut() {
       if (isCloud()) await getClient().auth.signOut();
+    },
+    async getRole() {
+      if (!isCloud()) return "admin";
+      const { data: s } = await getClient().auth.getSession();
+      if (!s || !s.session) return "none";
+      const { data, error } = await getClient().rpc("get_my_role");
+      if (!error && (data === "admin" || data === "moderator" || data === "none")) return data;
+      return (await this.isAdmin()) ? "admin" : "none";
     },
     async isAdmin() {
       if (!isCloud()) return false;
