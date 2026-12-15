@@ -61,10 +61,10 @@
     <div id="dashBody" style="display:none;">
       <div id="modRoleBanner" class="card-dark" style="display:none;margin-bottom:1.5rem;border-color:var(--gold);">
         <strong style="color:var(--gold-light);">Moderator View Active</strong>
-        <div style="font-size:0.86rem;color:var(--lilac);margin-top:0.25rem;">You can approve, edit, hide, or delete Guestbook Signatures, Quarantined Comments, and Guest Photos. Private couple records (RSVPs, prayers, gifts, and settings) are restricted to Charles &amp; Grace.</div>
+        <div style="font-size:0.86rem;color:var(--lilac);margin-top:0.25rem;">You can approve, edit, hide, or delete Guestbook Signatures, Quarantined Comments, and Guest Photos, and view/search/export RSVPs. Private prayers, gifts, <code>[Private Only]</code> photos, and site settings remain restricted to Charles &amp; Grace.</div>
       </div>
       <div class="stat-grid" id="statGrid">
-        <div class="stat-card admin-only"><div class="stat-num" id="stRsvps">0</div><div class="stat-lbl">RSVPs Received</div></div>
+        <div class="stat-card"><div class="stat-num" id="stRsvps">0</div><div class="stat-lbl">RSVPs Received</div></div>
         <div class="stat-card"><div class="stat-num" id="stPending">0</div><div class="stat-lbl">Pending Moderation</div></div>
         <div class="stat-card"><div class="stat-num" id="stPhotos">0</div><div class="stat-lbl">Guest Photos</div></div>
         <div class="stat-card admin-only"><div class="stat-num" id="stGifts">0</div><div class="stat-lbl">Gift Records</div></div>
@@ -145,10 +145,25 @@
         <div id="modPhotos"></div>
       </div>
 
-      <!-- PRIVATE RSVPS -->
-      <div class="card-dark admin-only" style="margin-bottom:2rem;overflow-x:auto;">
-        <span class="kicker">Strictly Private</span>
-        <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">RSVP Responses</h2>
+      <!-- RSVPS (VIEWABLE & EXPLORABLE BY ADMINS AND MODERATORS) -->
+      <div class="card-dark" style="margin-bottom:2rem;overflow-x:auto;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.8rem;margin-bottom:0.8rem;">
+          <div>
+            <span class="kicker">Guest List &amp; Headcount</span>
+            <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin:0;">RSVP Responses</h2>
+          </div>
+          <button id="expRsvpCsvCard" class="btn btn-gold" style="padding:0.45rem 0.95rem;font-size:0.82rem;">Export RSVPs (CSV)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;margin-bottom:0.85rem;">
+          <input id="rsvpSearch" class="form-control" style="flex:1;min-width:220px;" placeholder="Search by name, contact, or note..." />
+          <select id="rsvpFilter" class="form-control" style="width:auto;min-width:170px;">
+            <option value="all">All Attendance</option>
+            <option value="in-person">In-Person</option>
+            <option value="online">Online / Zoom</option>
+            <option value="unable">Unable to Attend</option>
+          </select>
+        </div>
+        <div id="rsvpSummary" style="font-size:0.84rem;color:var(--lilac);margin-bottom:0.85rem;"></div>
         <div id="rsvpTableWrap"></div>
       </div>
 
@@ -169,17 +184,46 @@
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3500); }
     let currentRole = "none";
+    let cachedRsvps = [];
+
+    function renderRsvps() {
+      const q = (document.getElementById("rsvpSearch").value || "").trim().toLowerCase();
+      const att = (document.getElementById("rsvpFilter").value || "all").toLowerCase();
+      const filtered = cachedRsvps.filter(r => {
+        if (att !== "all") {
+          const val = String(r.attendance || "").toLowerCase();
+          if (att === "in-person" && !val.includes("person") && !val.includes("in-person")) return false;
+          else if (att !== "in-person" && !val.includes(att)) return false;
+        }
+        if (q) {
+          const hay = `${r.name || ""} ${r.contact || ""} ${r.attendance || ""} ${r.note || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const totalAdults = filtered.reduce((sum, r) => sum + Number(r.guests || 0), 0);
+      const totalKids = filtered.reduce((sum, r) => sum + (r.bringing_children ? Number(r.children_count || 1) : 0), 0);
+      document.getElementById("rsvpSummary").textContent =
+        `Showing ${filtered.length} of ${cachedRsvps.length} response(s) · ${totalAdults} adult(s) · ${totalKids} child(ren)`;
+
+      document.getElementById("rsvpTableWrap").innerHTML = filtered.length ? `
+        <table><thead><tr><th>Name</th><th>Contact</th><th>Attendance</th><th>Adults</th><th>Children</th><th>Note</th><th>Date</th></tr></thead><tbody>
+        ${filtered.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.attendance)}</td><td>${esc(r.guests)}</td><td>${r.bringing_children ? esc(r.children_count || 1) : "0 (No)"}</td><td>${esc(r.note)}</td><td>${new Date(r.created_at).toLocaleDateString()}</td></tr>`).join("")}
+        </tbody></table>` : "<p style='color:var(--lilac);'>No matching RSVP submissions.</p>";
+    }
 
     async function loadDashboard() {
       const isFullAdmin = currentRole === "admin";
-      const sigs = await window.WeddingDB.getSignatures(false);
-      const photos = await window.WeddingDB.getGuestPhotos(false);
+      const [sigs, photos, rsvps] = await Promise.all([
+        window.WeddingDB.getSignatures(false),
+        window.WeddingDB.getGuestPhotos(false),
+        window.WeddingDB.getRsvps(),
+      ]);
 
-      let settings = null, rsvps = [], letters = [], gifts = [];
+      let settings = null, letters = [], gifts = [];
       if (isFullAdmin) {
-        [settings, rsvps, letters, gifts] = await Promise.all([
+        [settings, letters, gifts] = await Promise.all([
           window.WeddingDB.getSettings(),
-          window.WeddingDB.getRsvps(),
           window.WeddingDB.getLetters(false),
           window.WeddingDB.getGifts(),
         ]);
@@ -286,10 +330,8 @@
       }).join("") : "<p style='color:var(--lilac);'>No guest photo uploads yet.</p>";
 
       // Render RSVPs
-      document.getElementById("rsvpTableWrap").innerHTML = rsvps.length ? `
-        <table><thead><tr><th>Name</th><th>Contact</th><th>Attendance</th><th>Adults</th><th>Children</th><th>Note</th><th>Date</th></tr></thead><tbody>
-        ${rsvps.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.attendance)}</td><td>${esc(r.guests)}</td><td>${r.bringing_children ? esc(r.children_count || 1) : "0 (No)"}</td><td>${esc(r.note)}</td><td>${new Date(r.created_at).toLocaleDateString()}</td></tr>`).join("")}
-        </tbody></table>` : "<p style='color:var(--lilac);'>No RSVP submissions yet.</p>";
+      cachedRsvps = rsvps;
+      renderRsvps();
 
       // Render Gifts
       document.getElementById("giftTableWrap").innerHTML = gifts.length ? `
@@ -321,9 +363,9 @@
         el.style.display = isFullAdmin ? "" : "none";
       });
       document.getElementById("modRoleBanner").style.display = isFullAdmin ? "none" : "block";
-      document.getElementById("statGrid").style.gridTemplateColumns = isFullAdmin ? "" : "repeat(2, 1fr)";
+      document.getElementById("statGrid").style.gridTemplateColumns = isFullAdmin ? "" : "repeat(3, 1fr)";
       document.getElementById("panelKicker").textContent = isFullAdmin ? "Private Couple Control Panel" : "Delegated Moderation Panel";
-      document.getElementById("panelHeading").textContent = isFullAdmin ? "Charles & Grace — Admin Dashboard" : "Charles & Grace — Comment & Photo Moderator";
+      document.getElementById("panelHeading").textContent = isFullAdmin ? "Charles & Grace — Admin Dashboard" : "Charles & Grace — Moderator Dashboard";
       document.getElementById("loginGate").style.display = "none";
       document.getElementById("dashBody").style.display = "block";
       document.getElementById("logoutBtn").style.display = "inline-flex";
@@ -412,15 +454,20 @@
       }
     });
 
-    document.getElementById("expRsvpCsv").addEventListener("click", async () => {
-      const rsvps = await window.WeddingDB.getRsvps();
+    document.getElementById("rsvpSearch").addEventListener("input", renderRsvps);
+    document.getElementById("rsvpFilter").addEventListener("change", renderRsvps);
+
+    async function exportRsvpsCsv() {
+      const rsvps = cachedRsvps.length ? cachedRsvps : await window.WeddingDB.getRsvps();
       const rows = [["Name","Contact","Attendance","Adults","Bringing Children","Children Count","Note","Timestamp"], ...rsvps.map(r => [r.name, r.contact, r.attendance, r.guests, r.bringing_children ? "Yes" : "No", r.children_count || 0, r.note, r.created_at])];
       const csv = rows.map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
       a.download = "Charles_Grace_RSVPs.csv";
       a.click();
-    });
+    }
+    document.getElementById("expRsvpCsv").addEventListener("click", exportRsvpsCsv);
+    document.getElementById("expRsvpCsvCard").addEventListener("click", exportRsvpsCsv);
 
     document.getElementById("expFullJson").addEventListener("click", async () => {
       const data = await window.WeddingDB.exportAll();
