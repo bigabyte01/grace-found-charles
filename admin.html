@@ -29,8 +29,8 @@
   <div class="admin-wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-bottom:1px solid rgba(198,160,74,0.4);padding-bottom:1rem;">
       <div>
-        <span class="kicker" style="color:var(--gold-light);">Private Couple Control Panel</span>
-        <h1 class="serif" style="font-size:2.2rem;">Charles &amp; Grace — Admin Dashboard</h1>
+        <span class="kicker" id="panelKicker" style="color:var(--gold-light);">Private Couple Control Panel</span>
+        <h1 class="serif" id="panelHeading" style="font-size:2.2rem;">Charles &amp; Grace — Admin Dashboard</h1>
       </div>
       <div style="display:flex;gap:0.75rem;">
         <a href="index.html" class="btn btn-outline">← Back to Website</a>
@@ -59,15 +59,19 @@
 
     <!-- DASHBOARD BODY -->
     <div id="dashBody" style="display:none;">
-      <div class="stat-grid">
-        <div class="stat-card"><div class="stat-num" id="stRsvps">0</div><div class="stat-lbl">RSVPs Received</div></div>
+      <div id="modRoleBanner" class="card-dark" style="display:none;margin-bottom:1.5rem;border-color:var(--gold);">
+        <strong style="color:var(--gold-light);">Moderator View Active</strong>
+        <div style="font-size:0.86rem;color:var(--lilac);margin-top:0.25rem;">You can approve, edit, hide, or delete Guestbook Signatures, Quarantined Comments, and Guest Photos. Private couple records (RSVPs, prayers, gifts, and settings) are restricted to Charles &amp; Grace.</div>
+      </div>
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-card admin-only"><div class="stat-num" id="stRsvps">0</div><div class="stat-lbl">RSVPs Received</div></div>
         <div class="stat-card"><div class="stat-num" id="stPending">0</div><div class="stat-lbl">Pending Moderation</div></div>
         <div class="stat-card"><div class="stat-num" id="stPhotos">0</div><div class="stat-lbl">Guest Photos</div></div>
-        <div class="stat-card"><div class="stat-num" id="stGifts">0</div><div class="stat-lbl">Gift Records</div></div>
+        <div class="stat-card admin-only"><div class="stat-num" id="stGifts">0</div><div class="stat-lbl">Gift Records</div></div>
       </div>
 
       <!-- EXPORT / MEMORY CAPSULE BAR -->
-      <div class="card-dark" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:2rem;">
+      <div class="card-dark admin-only" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:2rem;">
         <div>
           <strong style="color:var(--gold-light);">Wedding Memory Capsule &amp; Backups</strong>
           <div style="font-size:0.84rem;color:var(--lilac);">Download your private RSVPs, moderated guestbook, letters, and full archive anytime.</div>
@@ -81,7 +85,7 @@
       </div>
 
       <!-- SETTINGS & ZOOM LINK MANAGER -->
-      <div class="card-dark" style="margin-bottom:2rem;">
+      <div class="card-dark admin-only" style="margin-bottom:2rem;">
         <span class="kicker">Live Content &amp; Zoom Link Manager</span>
         <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Update Zoom Link, Venue &amp; Couple Messages</h2>
         <form id="settingsForm">
@@ -128,7 +132,7 @@
       </div>
 
       <!-- PRIVATE PRAYERS & LETTERS (NEVER PUBLIC) -->
-      <div class="card-dark" style="margin-bottom:2rem;">
+      <div class="card-dark admin-only" style="margin-bottom:2rem;">
         <span class="kicker">Strictly Private · Never Shown Publicly</span>
         <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Private Prayers &amp; Letters to Our Future</h2>
         <div id="modLetters"></div>
@@ -142,14 +146,14 @@
       </div>
 
       <!-- PRIVATE RSVPS -->
-      <div class="card-dark" style="margin-bottom:2rem;overflow-x:auto;">
+      <div class="card-dark admin-only" style="margin-bottom:2rem;overflow-x:auto;">
         <span class="kicker">Strictly Private</span>
         <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">RSVP Responses</h2>
         <div id="rsvpTableWrap"></div>
       </div>
 
       <!-- PRIVATE GIFT RECORDS -->
-      <div class="card-dark" style="overflow-x:auto;">
+      <div class="card-dark admin-only" style="overflow-x:auto;">
         <span class="kicker">Strictly Private · Never Public</span>
         <h2 class="serif" style="font-size:1.75rem;color:var(--gold-light);margin-bottom:1rem;">Gift &amp; Contribution Records</h2>
         <div id="giftTableWrap"></div>
@@ -160,41 +164,51 @@
   <div class="toast" id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=7"></script>
-  <script src="db.js?v=8"></script>
+  <script src="db.js?v=10"></script>
   <script>
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3500); }
+    let currentRole = "none";
 
     async function loadDashboard() {
-      const settings = await window.WeddingDB.getSettings();
-      const rsvps = await window.WeddingDB.getRsvps();
+      const isFullAdmin = currentRole === "admin";
       const sigs = await window.WeddingDB.getSignatures(false);
-      const letters = await window.WeddingDB.getLetters(false);
       const photos = await window.WeddingDB.getGuestPhotos(false);
-      const gifts = await window.WeddingDB.getGifts();
+
+      let settings = null, rsvps = [], letters = [], gifts = [];
+      if (isFullAdmin) {
+        [settings, rsvps, letters, gifts] = await Promise.all([
+          window.WeddingDB.getSettings(),
+          window.WeddingDB.getRsvps(),
+          window.WeddingDB.getLetters(false),
+          window.WeddingDB.getGifts(),
+        ]);
+      }
 
       document.getElementById("stRsvps").textContent = rsvps.length;
       document.getElementById("stPending").textContent =
         sigs.filter(x => x.status === "pending").length +
-        letters.filter(x => x.status === "pending").length +
+        (isFullAdmin ? letters.filter(x => x.status === "pending").length : 0) +
         photos.filter(x => x.status === "pending").length;
       document.getElementById("stPhotos").textContent = photos.length;
       document.getElementById("stGifts").textContent = gifts.length;
 
-      // Populate settings form
-      document.getElementById("setStreamUrl").value = settings.streamEmbedUrl || "";
-      document.getElementById("setZoomUrl").value = settings.zoomUrl || "";
-      document.getElementById("setZoomStatus").value = settings.zoomStatus || "";
-      document.getElementById("setZoomId").value = settings.zoomMeetingId || "";
-      document.getElementById("setZoomPass").value = settings.zoomPasscode || "";
-      document.getElementById("setMapsUrl").value = settings.mapsUrl || "";
-      document.getElementById("setMaxPhotos").value = settings.maxGuestPhotos || 10;
-      document.getElementById("setPayoutNote").value = settings.payoutNote || "";
-      document.getElementById("setNotifyEmail").value = settings.notifyEmail || "bigabyte01@gmail.com";
-      document.getElementById("setNotifyThreshold").value = settings.notifyPendingThreshold || 10;
-      document.getElementById("setGroomMsg").value = settings.groomMessage || "";
-      document.getElementById("setBrideMsg").value = settings.brideMessage || "";
-      document.getElementById("setShowProgramme").checked = Boolean(settings.showProgrammePublic);
+      // Populate settings form (Admin only)
+      if (isFullAdmin && settings) {
+        document.getElementById("setStreamUrl").value = settings.streamEmbedUrl || "";
+        document.getElementById("setZoomUrl").value = settings.zoomUrl || "";
+        document.getElementById("setZoomStatus").value = settings.zoomStatus || "";
+        document.getElementById("setZoomId").value = settings.zoomMeetingId || "";
+        document.getElementById("setZoomPass").value = settings.zoomPasscode || "";
+        document.getElementById("setMapsUrl").value = settings.mapsUrl || "";
+        document.getElementById("setMaxPhotos").value = settings.maxGuestPhotos || 10;
+        document.getElementById("setPayoutNote").value = settings.payoutNote || "";
+        document.getElementById("setNotifyEmail").value = settings.notifyEmail || "bigabyte01@gmail.com";
+        document.getElementById("setNotifyThreshold").value = settings.notifyPendingThreshold || 10;
+        document.getElementById("setGroomMsg").value = settings.groomMessage || "";
+        document.getElementById("setBrideMsg").value = settings.brideMessage || "";
+        document.getElementById("setShowProgramme").checked = Boolean(settings.showProgrammePublic);
+      }
 
       // Render Normal Signatures (excluding auto-blocked), sorted with pending first
       const sigRank = (st) => (st === "pending" ? 0 : st === "approved" ? 1 : 2);
@@ -300,7 +314,16 @@
     window.modLet = async (id, st) => { await window.WeddingDB.setLetterStatus(id, st); toast("Letter updated."); loadDashboard(); };
     window.modPho = async (id, st) => { await window.WeddingDB.setPhotoStatus(id, st); toast("Photo updated."); loadDashboard(); };
 
-    function unlockUI() {
+    function unlockUI(role = "admin") {
+      currentRole = role;
+      const isFullAdmin = role === "admin";
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.style.display = isFullAdmin ? "" : "none";
+      });
+      document.getElementById("modRoleBanner").style.display = isFullAdmin ? "none" : "block";
+      document.getElementById("statGrid").style.gridTemplateColumns = isFullAdmin ? "" : "repeat(2, 1fr)";
+      document.getElementById("panelKicker").textContent = isFullAdmin ? "Private Couple Control Panel" : "Delegated Moderation Panel";
+      document.getElementById("panelHeading").textContent = isFullAdmin ? "Charles & Grace — Admin Dashboard" : "Charles & Grace — Comment & Photo Moderator";
       document.getElementById("loginGate").style.display = "none";
       document.getElementById("dashBody").style.display = "block";
       document.getElementById("logoutBtn").style.display = "inline-flex";
@@ -310,24 +333,26 @@
     if (window.WeddingDB.isCloud()) {
       document.getElementById("adminEmailGroup").style.display = "block";
       document.getElementById("adminEmail").required = true;
-      document.getElementById("adminPassLabel").textContent = "Admin Password";
-      document.getElementById("adminPass").placeholder = "Enter your Supabase admin password";
-      document.getElementById("loginHint").textContent = "Cloud Mode active — sign in with your Charles & Grace Supabase admin account.";
-      window.WeddingDB.isAdmin().then(ok => { if (ok) unlockUI(); });
+      document.getElementById("adminPassLabel").textContent = "Password";
+      document.getElementById("adminPass").placeholder = "Enter your Supabase password";
+      document.getElementById("loginHint").textContent = "Cloud Mode active — sign in with your Charles & Grace Admin or Moderator account.";
+      window.WeddingDB.getRole().then(role => {
+        if (role === "admin" || role === "moderator") unlockUI(role);
+      });
     } else if (sessionStorage.getItem("gfc_admin_ok") === "1") {
-      unlockUI();
+      unlockUI("admin");
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (window.WeddingDB.isCloud()) {
         try {
-          const ok = await window.WeddingDB.signIn(
+          const role = await window.WeddingDB.signIn(
             document.getElementById("adminEmail").value.trim(),
             document.getElementById("adminPass").value
           );
-          if (ok) unlockUI();
-          else toast("Signed in, but this email is not listed in the admins table.");
+          if (role === "admin" || role === "moderator") unlockUI(role);
+          else toast("Signed in, but this email is not listed in admins or moderators.");
         } catch (err) {
           toast(err.message || "Sign-in failed. Check your email and password.");
         }
@@ -335,7 +360,7 @@
       }
       if (document.getElementById("adminPass").value === window.WEDDING_CONFIG.LOCAL_ADMIN_PASSCODE) {
         sessionStorage.setItem("gfc_admin_ok", "1");
-        unlockUI();
+        unlockUI("admin");
       } else {
         toast("Incorrect admin passcode.");
       }
