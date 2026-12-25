@@ -37,11 +37,11 @@ window.WEDDING_CONFIG = {
 
     // Watch Online / Embedded Live Stream + Zoom (editable anytime in admin.html)
     zoomEnabled: true,
-    zoomStatus: "Stream & Zoom link will activate on 26 December 2026 at 12:30 PM",
-    streamEmbedUrl: "",
-    zoomUrl: "",
-    zoomMeetingId: "To be announced",
-    zoomPasscode: "To be announced",
+    zoomStatus: "Live Stream & Zoom Ready — Ceremony begins 26 December 2026 at 12:30 PM (GMT)",
+    streamEmbedUrl: "https://www.youtube.com/live/X0MchKk6Ovs?si=TU388pxr2c2qXYJu",
+    zoomUrl: "https://us06web.zoom.us/j/2300939822",
+    zoomMeetingId: "230 093 9822",
+    zoomPasscode: "Join directly via Zoom link",
 
     // Gifts & Contributions (Ghana MoMo + International Visa/Mastercard ONLY — no bank transfers)
     payoutNote: "All verified Mobile Money and Visa/Mastercard gifts go directly to Charles & Grace's verified wedding settlement account.",
