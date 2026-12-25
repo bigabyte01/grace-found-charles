@@ -188,6 +188,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     const wrap = document.getElementById("streamEmbedWrap");
     wrap.innerHTML = `<iframe src="${esc(embedSrc)}" title="Charles & Grace Live Wedding Stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   }
+  const ytBtn = document.getElementById("youtubeWatchBtn");
+  if (ytBtn) {
+    if (settings.streamEmbedUrl && settings.streamEmbedUrl.startsWith("http")) {
+      ytBtn.href = settings.streamEmbedUrl;
+      ytBtn.style.display = "";
+    } else {
+      ytBtn.style.display = "none";
+    }
+  }
 
   const payoutEl = document.getElementById("payoutNoteDisplay");
   if (payoutEl && settings.payoutNote) payoutEl.textContent = settings.payoutNote;
