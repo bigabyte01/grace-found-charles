@@ -42,21 +42,26 @@ window.WeddingDB = (function () {
         return JSON.parse(JSON.stringify(SEED));
       }
       const parsed = JSON.parse(raw);
-      const savedSettings = Object.assign({}, parsed.settings || {});
-      // Never let an old cached placeholder override updated defaults from config.js
-      if (savedSettings.brideMessage && savedSettings.brideMessage.startsWith("[Grace")) {
-        delete savedSettings.brideMessage;
-      }
-      if (savedSettings.weddingDateISO === "2026-12-26T12:30:00Z") {
-        delete savedSettings.weddingDateISO;
-      }
-      parsed.settings = Object.assign({}, window.WEDDING_CONFIG.defaults, savedSettings);
+      parsed.settings = mergeSettings(parsed.settings || {});
       ["rsvps", "signatures", "letters", "guestPhotos", "gifts"].forEach(k => { parsed[k] = parsed[k] || []; });
       return parsed;
     } catch {
       return JSON.parse(JSON.stringify(SEED));
     }
   }
+  function mergeSettings(rawSaved) {
+    const saved = Object.assign({}, rawSaved || {});
+    // Never let an old cached or empty DB placeholder override live defaults from config.js
+    if (saved.brideMessage && saved.brideMessage.startsWith("[Grace")) delete saved.brideMessage;
+    if (saved.weddingDateISO === "2026-12-26T12:30:00Z") delete saved.weddingDateISO;
+    if (!saved.streamEmbedUrl || !String(saved.streamEmbedUrl).trim()) delete saved.streamEmbedUrl;
+    if (!saved.zoomUrl || !String(saved.zoomUrl).trim()) delete saved.zoomUrl;
+    if (!saved.zoomMeetingId || saved.zoomMeetingId === "To be announced") delete saved.zoomMeetingId;
+    if (!saved.zoomPasscode || saved.zoomPasscode === "To be announced") delete saved.zoomPasscode;
+    if (!saved.zoomStatus || String(saved.zoomStatus).includes("will activate")) delete saved.zoomStatus;
+    return Object.assign({}, window.WEDDING_CONFIG.defaults, saved);
+  }
+
   function saveLocal(data) { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
   function uid(prefix) { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }
   function nowIso() { return new Date().toISOString(); }
@@ -156,7 +161,7 @@ window.WeddingDB = (function () {
     async getSettings() {
       if (isCloud()) {
         const { data } = await getClient().from("site_settings").select("value").eq("key", "main").maybeSingle();
-        return Object.assign({}, window.WEDDING_CONFIG.defaults, (data && data.value) || {});
+        return mergeSettings(data && data.value);
       }
       return loadLocal().settings;
     },
