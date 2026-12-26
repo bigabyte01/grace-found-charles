@@ -38,7 +38,7 @@ window.WEDDING_CONFIG = {
     // Watch Online / Embedded Live Stream + Zoom (editable anytime in admin.html)
     zoomEnabled: true,
     zoomStatus: "Live Stream & Zoom Ready — Ceremony begins 26 December 2026 at 12:30 PM (GMT)",
-    streamEmbedUrl: "https://www.youtube.com/live/1JQ9nMqt8GM?si=o2omYRP3RmymzplP",
+    streamEmbedUrl: "https://www.youtube.com/live/C9Tsfd5WzeE?si=EqbQxJLP7gJFlxDt",
     zoomUrl: "https://us06web.zoom.us/j/2300939822",
     zoomMeetingId: "230 093 9822",
     zoomPasscode: "Join directly via Zoom link",
