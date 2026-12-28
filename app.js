@@ -214,25 +214,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Countdown Timer to 26 December 2026 12:30 PM GMT
-  const targetTime = new Date(settings.weddingDateISO).getTime();
-  function tickCountdown() {
-    const diff = targetTime - Date.now();
-    if (diff <= 0) {
-      ["cdDays", "cdHours", "cdMins", "cdSecs"].forEach(id => document.getElementById(id).textContent = "00");
-      return;
+  // Countdown Timer (guarded for post-wedding state when countdown is replaced)
+  if (document.getElementById("cdDays")) {
+    const targetTime = new Date(settings.weddingDateISO).getTime();
+    function tickCountdown() {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        ["cdDays", "cdHours", "cdMins", "cdSecs"].forEach(id => document.getElementById(id).textContent = "00");
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
     }
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor((diff % 86400000) / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
-    document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
-    document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
-    document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
   }
-  tickCountdown();
-  setInterval(tickCountdown, 1000);
 
   // Add to Calendar (.ics download)
   document.getElementById("addCalBtn").addEventListener("click", () => {
